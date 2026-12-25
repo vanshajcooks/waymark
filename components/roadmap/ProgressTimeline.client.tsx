@@ -7,6 +7,7 @@ import Timeline from "./Timeline";
 import TimelineItem from "./TimelineItem";
 import { toggleResourceCompletion } from "../../actions/progress";
 import type { ResourceType } from "../../lib/constants";
+import type { SerializedComment } from "../comments/CommentThread.client";
 
 interface Resource {
   id: string;
@@ -14,6 +15,9 @@ interface Resource {
   url: string;
   type: ResourceType;
   isFree?: boolean;
+  upvoteCount?: number;
+  openFlagCount?: number;
+  userVoted?: boolean;
 }
 
 interface Step {
@@ -21,20 +25,27 @@ interface Step {
   title: string;
   description?: string;
   resources: Resource[];
+  comments?: SerializedComment[];
 }
 
 interface ProgressTimelineProps {
   roadmapId: string;
+  roadmapSlug: string;
   steps: Step[];
   completedResources: string[];
   canTrackProgress?: boolean;
+  currentUserId?: string | null;
+  canModerate?: boolean;
 }
 
 export default function ProgressTimeline({
   roadmapId,
+  roadmapSlug,
   steps,
   completedResources,
   canTrackProgress = false,
+  currentUserId = null,
+  canModerate = false,
 }: ProgressTimelineProps) {
   const [optimisticCompletedResources, toggleOptimisticResource] =
     useOptimistic(completedResources, (state: string[], resourceId: string) =>
@@ -65,10 +76,14 @@ export default function ProgressTimeline({
         {steps.map((step, index) => (
           <TimelineItem
             key={step.id}
+            roadmapId={roadmapId}
+            roadmapSlug={roadmapSlug}
             step={step}
             index={index + 1}
             completedResources={optimisticCompletedResources}
             canTrackProgress={canTrackProgress}
+            currentUserId={currentUserId}
+            canModerate={canModerate}
             onToggleResource={onToggleResource}
           />
         ))}
