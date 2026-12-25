@@ -13,7 +13,9 @@ export default async function AppLayout({
       <AppNavbar
         user={user ? { username: user.username, role: user.role } : null}
       />
-      <main className="mx-auto max-w-7xl px-6 py-10">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10">
+        {children}
+      </main>
     </div>
   );
 }
