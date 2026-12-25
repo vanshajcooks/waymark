@@ -3,32 +3,54 @@
 import { auth } from "../auth";
 import dbConnect from "../lib/db";
 import Roadmap from "../models/Roadmap";
+import User from "../models/User";
 import { revalidatePath } from "next/cache";
+import {
+  addResourceSchema,
+  addStepSchema,
+  createRoadmapSchema,
+  deleteResourceSchema,
+  deleteRoadmapSchema,
+  deleteStepSchema,
+  isValidObjectId,
+  moveResourceSchema,
+  moveStepSchema,
+  updateResourceSchema,
+  updateRoadmapSchema,
+  updateStepSchema,
+} from "../lib/validation";
 
-export async function createRoadmap(formData: FormData) {
-  // 🔐 Auth check
+async function requireAdmin() {
   const session = await auth();
-
-  if (!session || session.user.role !== "admin") {
+  if (!session?.user?.id || !isValidObjectId(session.user.id)) {
     throw new Error("Unauthorized");
-  }
-
-  const title = formData.get("title");
-  const slug = formData.get("slug");
-  const domain = formData.get("domain");
-
-  // Basic validation
-  if (
-    typeof title !== "string" ||
-    typeof slug !== "string" ||
-    typeof domain !== "string"
-  ) {
-    throw new Error("Invalid form data");
   }
 
   await dbConnect();
 
-  // Ensure slug is unique
+  const dbUser = await User.findById(session.user.id).select("role").lean();
+  if (!dbUser || dbUser.role !== "admin") {
+    throw new Error("Unauthorized");
+  }
+
+  return session;
+}
+
+export async function createRoadmap(formData: FormData) {
+  await requireAdmin();
+
+  const parsed = createRoadmapSchema.safeParse({
+    title: formData.get("title"),
+    slug: formData.get("slug"),
+    domain: formData.get("domain"),
+  });
+
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? "Invalid form data");
+  }
+
+  const { title, slug, domain } = parsed.data;
+
   const existing = await Roadmap.findOne({ slug });
   if (existing) {
     throw new Error("Roadmap with this slug already exists");
@@ -41,52 +63,43 @@ export async function createRoadmap(formData: FormData) {
     steps: [],
   });
 
-  // Refresh admin dashboard
   revalidatePath("/admin");
+  revalidatePath("/roadmaps");
 }
+
 export async function deleteRoadmap(formData: FormData) {
-  const session = await auth();
+  await requireAdmin();
 
-  if (!session || session.user.role !== "admin") {
-    throw new Error("Unauthorized");
+  const parsed = deleteRoadmapSchema.safeParse({
+    roadmapId: formData.get("roadmapId"),
+  });
+
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? "Invalid roadmap id");
   }
 
-  const roadmapId = formData.get("roadmapId");
-
-  if (typeof roadmapId !== "string") {
-    throw new Error("Invalid roadmap id");
-  }
-
-  await dbConnect();
-
-  await Roadmap.findByIdAndDelete(roadmapId);
+  await Roadmap.findByIdAndDelete(parsed.data.roadmapId);
 
   revalidatePath("/admin");
+  revalidatePath("/roadmaps");
 }
+
 export async function updateRoadmap(formData: FormData) {
-  const session = await auth();
+  await requireAdmin();
 
-  if (!session || session.user.role !== "admin") {
-    throw new Error("Unauthorized");
+  const parsed = updateRoadmapSchema.safeParse({
+    roadmapId: formData.get("roadmapId"),
+    title: formData.get("title"),
+    domain: formData.get("domain"),
+    slug: formData.get("slug"),
+  });
+
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? "Invalid form data");
   }
 
-  const roadmapId = formData.get("roadmapId");
-  const title = formData.get("title");
-  const domain = formData.get("domain");
-  const slug = formData.get("slug");
+  const { roadmapId, title, domain, slug } = parsed.data;
 
-  if (
-    typeof roadmapId !== "string" ||
-    typeof title !== "string" ||
-    typeof domain !== "string" ||
-    typeof slug !== "string"
-  ) {
-    throw new Error("Invalid form data");
-  }
-
-  await dbConnect();
-
-  // Ensure slug is unique (excluding this roadmap)
   const existing = await Roadmap.findOne({
     slug,
     _id: { $ne: roadmapId },
@@ -104,88 +117,91 @@ export async function updateRoadmap(formData: FormData) {
 
   revalidatePath("/admin");
   revalidatePath(`/admin/roadmaps/${roadmapId}`);
+  revalidatePath("/roadmaps");
+  revalidatePath(`/roadmaps/${slug}`);
 }
+
 export async function addStep(formData: FormData) {
-  const session = await auth();
+  await requireAdmin();
 
-  if (!session || session.user.role !== "admin") {
-    throw new Error("Unauthorized");
+  const parsed = addStepSchema.safeParse({
+    roadmapId: formData.get("roadmapId"),
+    title: formData.get("title"),
+    description: formData.get("description") ?? "",
+  });
+
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? "Invalid form data");
   }
 
-  const roadmapId = formData.get("roadmapId");
-  const title = formData.get("title");
-  const description = formData.get("description");
+  const { roadmapId, title, description } = parsed.data;
 
-  if (typeof roadmapId !== "string" || typeof title !== "string") {
-    throw new Error("Invalid form data");
-  }
-
-  await dbConnect();
-
-  await Roadmap.findByIdAndUpdate(roadmapId, {
-    $push: {
-      steps: {
-        title,
-        description: typeof description === "string" ? description : "",
-        resources: [],
+  const updated = await Roadmap.findByIdAndUpdate(
+    roadmapId,
+    {
+      $push: {
+        steps: {
+          title,
+          description,
+          resources: [],
+        },
       },
     },
-  });
+    { new: true }
+  );
 
   revalidatePath(`/admin/roadmaps/${roadmapId}`);
+  if (updated?.slug) {
+    revalidatePath(`/roadmaps/${updated.slug}`);
+  }
 }
+
 export async function deleteStep(formData: FormData) {
-  const session = await auth();
+  await requireAdmin();
 
-  if (!session || session.user.role !== "admin") {
-    throw new Error("Unauthorized");
-  }
-
-  const roadmapId = formData.get("roadmapId");
-  const stepId = formData.get("stepId");
-
-  if (typeof roadmapId !== "string" || typeof stepId !== "string") {
-    throw new Error("Invalid form data");
-  }
-
-  await dbConnect();
-
-  await Roadmap.findByIdAndUpdate(roadmapId, {
-    $pull: {
-      steps: { _id: stepId },
-    },
+  const parsed = deleteStepSchema.safeParse({
+    roadmapId: formData.get("roadmapId"),
+    stepId: formData.get("stepId"),
   });
 
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? "Invalid form data");
+  }
+
+  const { roadmapId, stepId } = parsed.data;
+
+  const updated = await Roadmap.findByIdAndUpdate(
+    roadmapId,
+    {
+      $pull: {
+        steps: { _id: stepId },
+      },
+    },
+    { new: true }
+  );
+
   revalidatePath(`/admin/roadmaps/${roadmapId}`);
+  if (updated?.slug) {
+    revalidatePath(`/roadmaps/${updated.slug}`);
+  }
 }
+
 export async function addResource(formData: FormData) {
-  const session = await auth();
+  await requireAdmin();
 
-  if (!session || session.user.role !== "admin") {
-    throw new Error("Unauthorized");
+  const parsed = addResourceSchema.safeParse({
+    roadmapId: formData.get("roadmapId"),
+    stepId: formData.get("stepId"),
+    title: formData.get("title"),
+    url: formData.get("url"),
+    type: formData.get("type"),
+  });
+
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? "Invalid form data");
   }
 
-  const roadmapId = formData.get("roadmapId");
-  const stepId = formData.get("stepId");
-  const title = formData.get("title");
-  const url = formData.get("url");
-  const type = formData.get("type");
-
-  if (
-    typeof roadmapId !== "string" ||
-    typeof stepId !== "string" ||
-    typeof title !== "string" ||
-    typeof url !== "string" ||
-    typeof type !== "string"
-  ) {
-    throw new Error("Invalid form data");
-  }
-
-  if (!["article", "video", "tool"].includes(type)) {
-    throw new Error("Invalid resource type");
-  }
-
-  await dbConnect();
+  const { roadmapId, stepId, title, url, type } = parsed.data;
 
   await Roadmap.updateOne(
     { _id: roadmapId, "steps._id": stepId },
@@ -201,27 +217,23 @@ export async function addResource(formData: FormData) {
   );
 
   revalidatePath(`/admin/roadmaps/${roadmapId}`);
+  revalidatePath("/roadmaps");
 }
+
 export async function deleteResource(formData: FormData) {
-  const session = await auth();
+  await requireAdmin();
 
-  if (!session || session.user.role !== "admin") {
-    throw new Error("Unauthorized");
+  const parsed = deleteResourceSchema.safeParse({
+    roadmapId: formData.get("roadmapId"),
+    stepId: formData.get("stepId"),
+    resourceId: formData.get("resourceId"),
+  });
+
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? "Invalid form data");
   }
 
-  const roadmapId = formData.get("roadmapId");
-  const stepId = formData.get("stepId");
-  const resourceId = formData.get("resourceId");
-
-  if (
-    typeof roadmapId !== "string" ||
-    typeof stepId !== "string" ||
-    typeof resourceId !== "string"
-  ) {
-    throw new Error("Invalid form data");
-  }
-
-  await dbConnect();
+  const { roadmapId, stepId, resourceId } = parsed.data;
 
   await Roadmap.updateOne(
     { _id: roadmapId, "steps._id": stepId },
@@ -233,160 +245,145 @@ export async function deleteResource(formData: FormData) {
   );
 
   revalidatePath(`/admin/roadmaps/${roadmapId}`);
+  revalidatePath("/roadmaps");
 }
+
 export async function moveStep(
   roadmapId: string,
   stepId: string,
   direction: "up" | "down"
 ) {
-  const session = await auth();
+  await requireAdmin();
 
-  if (!session || session.user.role !== "admin") {
-    throw new Error("Unauthorized");
+  const parsed = moveStepSchema.safeParse({ roadmapId, stepId, direction });
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? "Invalid parameters");
   }
 
-  await dbConnect();
-
-  const roadmap = await Roadmap.findById(roadmapId);
-
+  const roadmap = await Roadmap.findById(parsed.data.roadmapId);
   if (!roadmap) {
     throw new Error("Roadmap not found");
   }
 
   const index = roadmap.steps.findIndex(
-    (step: any) => step._id.toString() === stepId
+    (step: { _id?: { toString(): string } }) =>
+      step._id?.toString() === parsed.data.stepId
   );
 
   if (index === -1) return;
 
-  const swapWith = direction === "up" ? index - 1 : index + 1;
-
+  const swapWith = parsed.data.direction === "up" ? index - 1 : index + 1;
   if (swapWith < 0 || swapWith >= roadmap.steps.length) {
     return;
   }
 
-  // Swap steps
   const temp = roadmap.steps[index];
   roadmap.steps[index] = roadmap.steps[swapWith];
   roadmap.steps[swapWith] = temp;
 
   await roadmap.save();
 
-  revalidatePath(`/admin/roadmaps/${roadmapId}`);
+  revalidatePath(`/admin/roadmaps/${parsed.data.roadmapId}`);
   revalidatePath(`/roadmaps/${roadmap.slug}`);
 }
+
 export async function moveResource(
   roadmapId: string,
   stepId: string,
   resourceId: string,
   direction: "up" | "down"
 ) {
-  const session = await auth();
+  await requireAdmin();
 
-  if (!session || session.user.role !== "admin") {
-    throw new Error("Unauthorized");
+  const parsed = moveResourceSchema.safeParse({
+    roadmapId,
+    stepId,
+    resourceId,
+    direction,
+  });
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? "Invalid parameters");
   }
 
-  await dbConnect();
-
-  const roadmap = await Roadmap.findById(roadmapId);
-
+  const roadmap = await Roadmap.findById(parsed.data.roadmapId);
   if (!roadmap) {
     throw new Error("Roadmap not found");
   }
 
-  const step = roadmap.steps.find((s: any) => s._id.toString() === stepId);
-
+  const step = roadmap.steps.find(
+    (s: { _id?: { toString(): string } }) =>
+      s._id?.toString() === parsed.data.stepId
+  );
   if (!step || !Array.isArray(step.resources)) return;
 
   const index = step.resources.findIndex(
-    (r: any) => r._id?.toString() === resourceId
+    (r: { _id?: { toString(): string } }) =>
+      r._id?.toString() === parsed.data.resourceId
   );
-
   if (index === -1) return;
 
-  const swapWith = direction === "up" ? index - 1 : index + 1;
-
+  const swapWith = parsed.data.direction === "up" ? index - 1 : index + 1;
   if (swapWith < 0 || swapWith >= step.resources.length) {
     return;
   }
 
-  // Swap resources
   const temp = step.resources[index];
   step.resources[index] = step.resources[swapWith];
   step.resources[swapWith] = temp;
 
   await roadmap.save();
 
-  revalidatePath(`/admin/roadmaps/${roadmapId}`);
+  revalidatePath(`/admin/roadmaps/${parsed.data.roadmapId}`);
   revalidatePath(`/roadmaps/${roadmap.slug}`);
 }
+
 export async function updateStep(formData: FormData) {
-  const session = await auth();
+  await requireAdmin();
 
-  if (!session || session.user.role !== "admin") {
-    throw new Error("Unauthorized");
+  const parsed = updateStepSchema.safeParse({
+    roadmapId: formData.get("roadmapId"),
+    stepId: formData.get("stepId"),
+    title: formData.get("title"),
+    description: formData.get("description") ?? "",
+  });
+
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? "Invalid form data");
   }
 
-  const roadmapId = formData.get("roadmapId");
-  const stepId = formData.get("stepId");
-  const title = formData.get("title");
-  const description = formData.get("description");
-
-  if (
-    typeof roadmapId !== "string" ||
-    typeof stepId !== "string" ||
-    typeof title !== "string"
-  ) {
-    throw new Error("Invalid form data");
-  }
-
-  await dbConnect();
+  const { roadmapId, stepId, title, description } = parsed.data;
 
   await Roadmap.updateOne(
     { _id: roadmapId, "steps._id": stepId },
     {
       $set: {
         "steps.$.title": title,
-        "steps.$.description":
-          typeof description === "string" ? description : "",
+        "steps.$.description": description,
       },
     }
   );
 
   revalidatePath(`/admin/roadmaps/${roadmapId}`);
-  revalidatePath(`/roadmaps`);
+  revalidatePath("/roadmaps");
 }
+
 export async function updateResource(formData: FormData) {
-  const session = await auth();
+  await requireAdmin();
 
-  if (!session || session.user.role !== "admin") {
-    throw new Error("Unauthorized");
+  const parsed = updateResourceSchema.safeParse({
+    roadmapId: formData.get("roadmapId"),
+    stepId: formData.get("stepId"),
+    resourceId: formData.get("resourceId"),
+    title: formData.get("title"),
+    url: formData.get("url"),
+    type: formData.get("type"),
+  });
+
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? "Invalid form data");
   }
 
-  const roadmapId = formData.get("roadmapId");
-  const stepId = formData.get("stepId");
-  const resourceId = formData.get("resourceId");
-  const title = formData.get("title");
-  const url = formData.get("url");
-  const type = formData.get("type");
-
-  if (
-    typeof roadmapId !== "string" ||
-    typeof stepId !== "string" ||
-    typeof resourceId !== "string" ||
-    typeof title !== "string" ||
-    typeof url !== "string" ||
-    typeof type !== "string"
-  ) {
-    throw new Error("Invalid form data");
-  }
-
-  if (!["article", "video", "tool"].includes(type)) {
-    throw new Error("Invalid resource type");
-  }
-
-  await dbConnect();
+  const { roadmapId, stepId, resourceId, title, url, type } = parsed.data;
 
   await Roadmap.updateOne(
     {
@@ -407,6 +404,5 @@ export async function updateResource(formData: FormData) {
   );
 
   revalidatePath(`/admin/roadmaps/${roadmapId}`);
-  revalidatePath(`/roadmaps`);
+  revalidatePath("/roadmaps");
 }
-
