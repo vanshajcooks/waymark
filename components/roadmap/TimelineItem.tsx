@@ -1,5 +1,7 @@
 "use client";
 
+import { isSafeHttpUrl } from "../../lib/validation";
+
 interface Resource {
   id: string;
   title: string;
@@ -107,14 +109,23 @@ export default function TimelineItem({
                       {res.type}
                     </span>
 
-                    <a
-                      href={res.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-sm text-neutral-200 ui-transition hover:text-neutral-100"
-                    >
-                      {res.title}
-                    </a>
+                    {isSafeHttpUrl(res.url) ? (
+                      <a
+                        href={res.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-neutral-200 ui-transition hover:text-neutral-100"
+                      >
+                        {res.title}
+                      </a>
+                    ) : (
+                      <span
+                        title="Unsafe link blocked"
+                        className="text-sm text-neutral-500 line-through"
+                      >
+                        {res.title}
+                      </span>
+                    )}
                   </div>
                 </div>
               </li>
