@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import dbConnect from "../../../../../lib/db";
 import Roadmap from "../../../../../models/Roadmap";
 import User from "../../../../../models/User";
+import ResourceFlag from "../../../../../models/ResourceFlag";
+import { resolveResourceFlag } from "../../../../../actions/flags";
 import { getAuthenticatedDbUser } from "../../../../../lib/auth-guards";
 import {
   canManageModerators,
@@ -51,7 +53,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
   const canManageMods = canManageModerators(user, roadmapDoc);
   const roadmapId = roadmapDoc._id.toString();
 
-  const [ownerDoc, modDocs] = await Promise.all([
+  const [ownerDoc, modDocs, openFlags] = await Promise.all([
     roadmapDoc.createdBy
       ? User.findById(roadmapDoc.createdBy).select("username").lean()
       : null,
@@ -60,7 +62,25 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
           .select("username")
           .lean()
       : [],
+    ResourceFlag.find({ roadmapId: roadmapDoc._id, status: "open" })
+      .sort({ createdAt: -1 })
+      .lean(),
   ]);
+
+  const flagReporterIds = Array.from(
+    new Set(openFlags.map((f) => f.reporterId.toString()))
+  );
+  const flagReporters =
+    flagReporterIds.length > 0
+      ? await User.find({ _id: { $in: flagReporterIds } })
+          .select("username")
+          .lean()
+      : [];
+  const flagReporterMap = new Map(
+    (
+      flagReporters as Array<{ _id: { toString(): string }; username: string }>
+    ).map((u) => [u._id.toString(), u.username])
+  );
 
   const moderators = (
     modDocs as Array<{ _id: { toString(): string }; username: string }>
@@ -252,6 +272,92 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
         moderators={moderators}
         canManage={canManageMods}
       />
+
+      {/* Moderator Flag Queue */}
+      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 sm:p-6 space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-sm font-medium text-neutral-200">
+            Flagged resources queue ({openFlags.length})
+          </h2>
+          <p className="text-xs text-neutral-400">
+            Broken or outdated resource flags reported by learners.
+          </p>
+        </div>
+
+        {openFlags.length === 0 ? (
+          <p className="text-xs text-neutral-500">No open flags.</p>
+        ) : (
+          <ul className="space-y-3">
+            {openFlags.map((flag) => {
+              const step = allSteps.find((s) => s.id === flag.stepId);
+              const res = step?.resources.find((r) => r.id === flag.resourceId);
+              const reporter =
+                flagReporterMap.get(flag.reporterId.toString()) ?? "user";
+              return (
+                <li
+                  key={flag._id.toString()}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded border border-neutral-800 bg-neutral-950 p-3 text-xs"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] uppercase text-amber-300">
+                        {flag.reason.replace("_", " ")}
+                      </span>
+                      <span className="font-medium text-neutral-100">
+                        {res?.title ?? flag.resourceId}
+                      </span>
+                    </div>
+                    {flag.note && (
+                      <p className="text-neutral-300 break-words">
+                        {flag.note}
+                      </p>
+                    )}
+                    <p className="text-neutral-500">
+                      Flagged by @{reporter} in step &quot;
+                      {step?.title ?? flag.stepId}&quot;
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <form action={resolveResourceFlag}>
+                      <input
+                        type="hidden"
+                        name="flagId"
+                        value={flag._id.toString()}
+                      />
+                      <input type="hidden" name="resolution" value="resolved" />
+                      <button
+                        type="submit"
+                        className="rounded border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs text-emerald-300 hover:bg-emerald-500/25 transition"
+                      >
+                        Resolve
+                      </button>
+                    </form>
+                    <form action={resolveResourceFlag}>
+                      <input
+                        type="hidden"
+                        name="flagId"
+                        value={flag._id.toString()}
+                      />
+                      <input
+                        type="hidden"
+                        name="resolution"
+                        value="dismissed"
+                      />
+                      <button
+                        type="submit"
+                        className="rounded border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-300 hover:text-white transition"
+                      >
+                        Dismiss
+                      </button>
+                    </form>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
       {/* Steps */}
       <section className="space-y-6">
