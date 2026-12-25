@@ -14,6 +14,11 @@ import {
 
 import ProgressTimeline from "../../../../components/roadmap/ProgressTimeline.client";
 import UpvoteButton from "../../../../components/votes/UpvoteButton.client";
+import CommentThread, {
+  type SerializedComment,
+} from "../../../../components/comments/CommentThread.client";
+import ReportButton from "../../../../components/reports/ReportButton.client";
+import { loadSerializedComments } from "../../../../lib/comments-query";
 
 interface RoadmapPageProps {
   params: Promise<{
@@ -41,41 +46,74 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
   const roadmap = JSON.parse(JSON.stringify(roadmapDoc));
 
   let completedResources: string[] = [];
-  const [progress, openProposalCount, userRoadmapVote] = await Promise.all([
-    user
-      ? Progress.findOne({
-          userId: user.id,
-          roadmapId: roadmap._id,
-        }).lean()
-      : null,
-    ChangeProposal.countDocuments({
-      roadmapId: roadmap._id,
-      status: "open",
-    }),
-    user
-      ? Vote.exists({
-          userId: user.id,
-          targetType: "roadmap",
-          targetId: roadmap._id.toString(),
-        })
-      : null,
-  ]);
+  const roadmapIdStr = roadmap._id.toString();
+  const [progress, openProposalCount, userRoadmapVote, userResourceVotes, allComments] =
+    await Promise.all([
+      user
+        ? Progress.findOne({
+            userId: user.id,
+            roadmapId: roadmap._id,
+          }).lean()
+        : null,
+      ChangeProposal.countDocuments({
+        roadmapId: roadmap._id,
+        status: "open",
+      }),
+      user
+        ? Vote.exists({
+            userId: user.id,
+            targetType: "roadmap",
+            targetId: roadmapIdStr,
+          })
+        : null,
+      user
+        ? Vote.find({
+            userId: user.id,
+            targetType: "resource",
+            targetId: { $regex: `^${roadmapIdStr}:` },
+          })
+            .select("targetId")
+            .lean()
+        : [],
+      loadSerializedComments({
+        roadmapId: roadmapIdStr,
+        targetTypes: ["roadmap", "step"],
+        currentUserId: user?.id ?? null,
+      }),
+    ]);
 
   if (progress) {
     completedResources =
       progress.completedResources?.map((id: string) => id.toString()) || [];
   }
 
+  const votedResourceSet = new Set(userResourceVotes.map((v) => v.targetId));
+  const roadmapComments: SerializedComment[] = [];
+  const stepCommentsMap = new Map<string, SerializedComment[]>();
+  for (const c of allComments) {
+    if (c.targetType === "roadmap") {
+      roadmapComments.push(c);
+    } else if (c.targetType === "step") {
+      const list = stepCommentsMap.get(c.targetId) ?? [];
+      list.push(c);
+      stepCommentsMap.set(c.targetId, list);
+    }
+  }
+
   const safeSteps: Array<{
     id: string;
     title: string;
     description?: string;
+    comments: SerializedComment[];
     resources: Array<{
       id: string;
       title: string;
       url: string;
       type: ResourceType;
       isFree?: boolean;
+      upvoteCount: number;
+      openFlagCount: number;
+      userVoted: boolean;
     }>;
   }> = (roadmap.steps ?? [])
     .filter((step: { archivedAt?: string | null }) => !step.archivedAt)
@@ -92,24 +130,37 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
           url: string;
           type: ResourceType;
           isFree?: boolean;
+          upvoteCount?: number;
+          openFlagCount?: number;
           archivedAt?: string | null;
         }>;
-      }) => ({
-        id: step.id ?? step._id.toString(),
-        title: step.title,
-        description: step.description,
-        resources: Array.isArray(step.resources)
-          ? step.resources
-              .filter((res) => !res.archivedAt)
-              .map((res) => ({
-                id: res.id ?? res._id?.toString() ?? "",
-                title: res.title,
-                url: res.url,
-                type: res.type,
-                isFree: typeof res.isFree === "boolean" ? res.isFree : undefined,
-              }))
-          : [],
-      })
+      }) => {
+        const sid = step.id ?? step._id.toString();
+        return {
+          id: sid,
+          title: step.title,
+          description: step.description,
+          comments: stepCommentsMap.get(sid) ?? [],
+          resources: Array.isArray(step.resources)
+            ? step.resources
+                .filter((res) => !res.archivedAt)
+                .map((res) => {
+                  const rid = res.id ?? res._id?.toString() ?? "";
+                  return {
+                    id: rid,
+                    title: res.title,
+                    url: res.url,
+                    type: res.type,
+                    isFree:
+                      typeof res.isFree === "boolean" ? res.isFree : undefined,
+                    upvoteCount: res.upvoteCount ?? 0,
+                    openFlagCount: res.openFlagCount ?? 0,
+                    userVoted: votedResourceSet.has(`${roadmapIdStr}:${rid}`),
+                  };
+                })
+            : [],
+        };
+      }
     );
 
   const activeResourceIds = new Set(
@@ -196,15 +247,22 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
             )}
           </div>
 
-          <UpvoteButton
-            targetType="roadmap"
-            targetId={roadmap._id.toString()}
-            initialCount={roadmap.upvoteCount ?? 0}
-            initialVoted={Boolean(userRoadmapVote)}
-            canVote={Boolean(user)}
-            revalidateSlug={roadmap.slug}
-            label={`Upvote ${roadmap.title}`}
-          />
+          <div className="flex items-center gap-3">
+            <UpvoteButton
+              targetType="roadmap"
+              targetId={roadmapIdStr}
+              initialCount={roadmap.upvoteCount ?? 0}
+              initialVoted={Boolean(userRoadmapVote)}
+              canVote={Boolean(user)}
+              revalidateSlug={roadmap.slug}
+              label={`Upvote ${roadmap.title}`}
+            />
+            <ReportButton
+              targetType="roadmap"
+              targetId={roadmapIdStr}
+              canReport={Boolean(user)}
+            />
+          </div>
         </div>
 
         {roadmap.description && (
@@ -273,10 +331,29 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
 
         <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-3 sm:p-6">
           <ProgressTimeline
-            roadmapId={roadmap._id.toString()}
+            roadmapId={roadmapIdStr}
+            roadmapSlug={roadmap.slug}
             steps={safeSteps}
             completedResources={completedResources}
             canTrackProgress={Boolean(user)}
+            currentUserId={user?.id ?? null}
+            canModerate={canModerate}
+          />
+        </div>
+      </section>
+
+      {/* Roadmap Discussion */}
+      <section className="space-y-4">
+        <h2 className="h3 text-neutral-200">Discussion</h2>
+        <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-4 sm:p-6">
+          <CommentThread
+            roadmapId={roadmapIdStr}
+            roadmapSlug={roadmap.slug}
+            targetType="roadmap"
+            targetId={roadmapIdStr}
+            comments={roadmapComments}
+            currentUserId={user?.id ?? null}
+            canModerate={canModerate}
           />
         </div>
       </section>

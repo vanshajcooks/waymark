@@ -15,6 +15,9 @@ import { PROPOSAL_OPERATION_LABELS } from "../../../../../../lib/constants";
 import { checkProposalConflict } from "../../../../../../lib/proposal-merge";
 import UpvoteButton from "../../../../../../components/votes/UpvoteButton.client";
 import ProposalReviewActions from "../../../../../../components/proposals/ProposalReviewActions.client";
+import CommentThread from "../../../../../../components/comments/CommentThread.client";
+import ReportButton from "../../../../../../components/reports/ReportButton.client";
+import { loadSerializedComments } from "../../../../../../lib/comments-query";
 
 interface ProposalDetailProps {
   params: Promise<{ slug: string; proposalId: string }>;
@@ -48,19 +51,26 @@ export default async function ProposalDetailPage({
     notFound();
   }
 
-  const [authorDoc, reviewerDoc, existingVote] = await Promise.all([
-    User.findById(proposal.authorId).select("username").lean(),
-    proposal.reviewedBy
-      ? User.findById(proposal.reviewedBy).select("username").lean()
-      : null,
-    user
-      ? Vote.exists({
-          userId: user.id,
-          targetType: "proposal",
-          targetId: proposal._id.toString(),
-        })
-      : null,
-  ]);
+  const [authorDoc, reviewerDoc, existingVote, proposalComments] =
+    await Promise.all([
+      User.findById(proposal.authorId).select("username").lean(),
+      proposal.reviewedBy
+        ? User.findById(proposal.reviewedBy).select("username").lean()
+        : null,
+      user
+        ? Vote.exists({
+            userId: user.id,
+            targetType: "proposal",
+            targetId: proposal._id.toString(),
+          })
+        : null,
+      loadSerializedComments({
+        roadmapId: roadmap._id.toString(),
+        targetTypes: ["proposal"],
+        targetIds: [proposal._id.toString()],
+        currentUserId: user?.id ?? null,
+      }),
+    ]);
 
   const conflictCheck =
     proposal.status === "open"
@@ -145,15 +155,24 @@ export default async function ProposalDetailPage({
           </p>
         </div>
 
-        <UpvoteButton
-          targetType="proposal"
-          targetId={proposal._id.toString()}
-          initialCount={proposal.upvoteCount ?? 0}
-          initialVoted={Boolean(existingVote)}
-          canVote={Boolean(user)}
-          revalidateSlug={roadmap.slug}
-          label="Upvote proposal"
-        />
+        <div className="flex items-center gap-3 shrink-0">
+          <UpvoteButton
+            targetType="proposal"
+            targetId={proposal._id.toString()}
+            initialCount={proposal.upvoteCount ?? 0}
+            initialVoted={Boolean(existingVote)}
+            canVote={Boolean(user)}
+            revalidateSlug={roadmap.slug}
+            label="Upvote proposal"
+          />
+          {!isAuthor && (
+            <ReportButton
+              targetType="proposal"
+              targetId={proposal._id.toString()}
+              canReport={Boolean(user)}
+            />
+          )}
+        </div>
       </header>
 
       {/* Rationale */}
@@ -300,6 +319,22 @@ export default async function ProposalDetailPage({
         isAuthor={isAuthor}
         conflictReason={conflictReason}
       />
+
+      {/* Proposal Discussion */}
+      <section className="space-y-4">
+        <h2 className="text-sm font-medium text-neutral-200">Discussion</h2>
+        <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-4 sm:p-5">
+          <CommentThread
+            roadmapId={roadmap._id.toString()}
+            roadmapSlug={roadmap.slug}
+            targetType="proposal"
+            targetId={proposal._id.toString()}
+            comments={proposalComments}
+            currentUserId={user?.id ?? null}
+            canModerate={canModerate}
+          />
+        </div>
+      </section>
     </div>
   );
 }

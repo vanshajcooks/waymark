@@ -6,6 +6,7 @@ import Roadmap from "../../../../models/Roadmap";
 import ChangeProposal from "../../../../models/ChangeProposal";
 import { getAuthenticatedDbUser } from "../../../../lib/auth-guards";
 import EditProfileForm from "../../../../components/profile/EditProfileForm.client";
+import ReportButton from "../../../../components/reports/ReportButton.client";
 
 interface ProfilePageProps {
   params: Promise<{
@@ -111,7 +112,17 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
         )}
 
         {joinedDate && (
-          <p className="text-xs text-neutral-500">Joined {joinedDate}</p>
+          <div className="flex items-center gap-4 flex-wrap">
+            <p className="text-xs text-neutral-500">Joined {joinedDate}</p>
+            {viewer && !isOwner && (
+              <ReportButton
+                targetType="user"
+                targetId={profileUser._id.toString()}
+                canReport={true}
+                label="Report user"
+              />
+            )}
+          </div>
         )}
       </header>
 
