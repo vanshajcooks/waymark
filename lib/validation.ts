@@ -287,3 +287,44 @@ export const voteSchema = z.object({
   targetType: z.enum(["roadmap", "proposal", "resource", "comment"]),
   targetId: z.string().trim().min(1).max(160),
 });
+
+export const createCommentSchema = z.object({
+  roadmapId: objectIdSchema,
+  targetType: z.enum(["roadmap", "step", "proposal"]),
+  targetId: stableIdSchema,
+  parentId: objectIdSchema.optional(),
+  body: z
+    .string()
+    .trim()
+    .min(1, "Comment cannot be empty")
+    .max(2000, "Comment must be at most 2000 characters"),
+});
+
+export const commentActionSchema = z.object({
+  commentId: objectIdSchema,
+});
+
+export const createResourceFlagSchema = z.object({
+  roadmapId: objectIdSchema,
+  stepId: stableIdSchema,
+  resourceId: stableIdSchema,
+  reason: z.enum(["broken_link", "outdated", "duplicate", "other"]),
+  note: z.string().trim().max(500).optional().default(""),
+});
+
+export const resolveFlagSchema = z.object({
+  flagId: objectIdSchema,
+  resolution: z.enum(["resolved", "dismissed"]),
+});
+
+export const createReportSchema = z.object({
+  targetType: z.enum(["roadmap", "proposal", "comment", "user"]),
+  targetId: stableIdSchema,
+  reason: z.enum(["spam", "abuse", "inappropriate", "other"]),
+  note: z.string().trim().max(500).optional().default(""),
+});
+
+export const resolveReportSchema = z.object({
+  reportId: objectIdSchema,
+  resolution: z.enum(["resolved", "dismissed"]),
+});
