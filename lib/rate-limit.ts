@@ -86,6 +86,11 @@ export class InMemoryRateLimiter {
 
 export const defaultRequestLimiter = new InMemoryRateLimiter({
   windowMs: 60 * 1000,
+  maxRequests: 120,
+});
+
+export const authEndpointLimiter = new InMemoryRateLimiter({
+  windowMs: 60 * 1000,
   maxRequests: 30,
 });
 
