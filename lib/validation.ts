@@ -1,10 +1,16 @@
 import { z } from "zod";
+import { RESOURCE_TYPES } from "./constants";
 
 const OBJECT_ID_REGEX = /^[a-f\d]{24}$/i;
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const USERNAME_REGEX = /^[a-z0-9_-]{3,24}$/;
 
 export function isValidObjectId(value: string): boolean {
   return OBJECT_ID_REGEX.test(value);
+}
+
+export function isValidUsername(value: string): boolean {
+  return USERNAME_REGEX.test(value);
 }
 
 /**
@@ -36,6 +42,39 @@ export const safeHttpUrlSchema = z
     message: "URL must be a valid http:// or https:// link",
   });
 
+export const usernameSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(3, "Username must be at least 3 characters")
+  .max(24, "Username must be at most 24 characters")
+  .refine(isValidUsername, {
+    message:
+      "Username may only contain lowercase letters, numbers, hyphens, and underscores",
+  });
+
+export const passwordSchema = z
+  .string()
+  .min(8, "Password must be at least 8 characters")
+  .max(128, "Password must be at most 128 characters");
+
+export const registerSchema = z.object({
+  username: usernameSchema,
+  password: passwordSchema,
+  displayName: z.string().trim().max(80).optional().default(""),
+});
+
+export const updateProfileSchema = z.object({
+  displayName: z.string().trim().max(80).optional().default(""),
+  bio: z.string().trim().max(280).optional().default(""),
+  newUsername: z.string().trim().toLowerCase().optional(),
+});
+
+export const adminResetPasswordSchema = z.object({
+  userId: objectIdSchema,
+  newPassword: passwordSchema,
+});
+
 export const slugSchema = z
   .string()
   .trim()
@@ -46,7 +85,7 @@ export const slugSchema = z
     message: "Slug must contain only lowercase letters, numbers, and hyphens",
   });
 
-export const resourceTypeSchema = z.enum(["article", "video", "tool"]);
+export const resourceTypeSchema = z.enum(RESOURCE_TYPES);
 
 export const createRoadmapSchema = z.object({
   title: z.string().trim().min(2, "Title is too short").max(150),
