@@ -47,7 +47,7 @@ export default function TimelineItem({
       className="
         relative space-y-6 rounded-xl
         border border-neutral-800
-        bg-neutral-900/40 p-6 ui-transition hover:border-neutral-700
+        bg-neutral-900/40 p-4 sm:p-6 ui-transition hover:border-neutral-700
       "
     >
       {/* Step Header */}
@@ -110,20 +110,20 @@ export default function TimelineItem({
                   />
                 )}
 
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1 min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] uppercase tracking-wide text-neutral-500">
+                    <span className="text-[10px] uppercase tracking-wide text-neutral-500 shrink-0">
                       {res.type}
                     </span>
 
                     {res.isFree === true && (
-                      <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-400">
+                      <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-400 shrink-0">
                         Free
                       </span>
                     )}
 
                     {res.isFree === false && (
-                      <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-400">
+                      <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-400 shrink-0">
                         Paid
                       </span>
                     )}
@@ -133,14 +133,14 @@ export default function TimelineItem({
                         href={res.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-neutral-200 ui-transition hover:text-neutral-100"
+                        className="text-sm text-neutral-200 ui-transition hover:text-neutral-100 break-words"
                       >
                         {res.title}
                       </a>
                     ) : (
                       <span
                         title="Unsafe link blocked"
-                        className="text-sm text-neutral-500 line-through"
+                        className="text-sm text-neutral-500 line-through break-words"
                       >
                         {res.title}
                       </span>

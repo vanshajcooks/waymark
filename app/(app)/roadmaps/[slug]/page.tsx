@@ -216,7 +216,7 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
       <section className="space-y-6">
         <h2 className="h3 text-neutral-200">Learning Path</h2>
 
-        <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-6">
+        <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-3 sm:p-6">
           <ProgressTimeline
             roadmapId={roadmap._id.toString()}
             steps={safeSteps}
