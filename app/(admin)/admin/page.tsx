@@ -73,7 +73,14 @@ export default async function AdminPage() {
           </thead>
 
           <tbody>
-            {roadmaps.map((roadmap: any) => (
+            {roadmaps.map(
+              (roadmap: {
+                _id: { toString(): string };
+                title: string;
+                domain: string;
+                slug: string;
+                steps: unknown[];
+              }) => (
               <tr
                 key={roadmap._id.toString()}
                 className="border-t border-neutral-800 hover:bg-neutral-900/50 transition"
