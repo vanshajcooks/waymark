@@ -4,6 +4,8 @@ import Link from "next/link";
 import dbConnect from "../../../../lib/db";
 import Roadmap, { type ResourceType } from "../../../../models/Roadmap";
 import Progress from "../../../../models/Progress";
+import ChangeProposal from "../../../../models/ChangeProposal";
+import Vote from "../../../../models/Vote";
 import { getAuthenticatedDbUser } from "../../../../lib/auth-guards";
 import {
   canModerateRoadmap,
@@ -11,6 +13,7 @@ import {
 } from "../../../../lib/permissions";
 
 import ProgressTimeline from "../../../../components/roadmap/ProgressTimeline.client";
+import UpvoteButton from "../../../../components/votes/UpvoteButton.client";
 
 interface RoadmapPageProps {
   params: Promise<{
@@ -38,14 +41,29 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
   const roadmap = JSON.parse(JSON.stringify(roadmapDoc));
 
   let completedResources: string[] = [];
-  if (user) {
-    const progress = await Progress.findOne({
-      userId: user.id,
+  const [progress, openProposalCount, userRoadmapVote] = await Promise.all([
+    user
+      ? Progress.findOne({
+          userId: user.id,
+          roadmapId: roadmap._id,
+        }).lean()
+      : null,
+    ChangeProposal.countDocuments({
       roadmapId: roadmap._id,
-    }).lean();
+      status: "open",
+    }),
+    user
+      ? Vote.exists({
+          userId: user.id,
+          targetType: "roadmap",
+          targetId: roadmap._id.toString(),
+        })
+      : null,
+  ]);
 
+  if (progress) {
     completedResources =
-      progress?.completedResources?.map((id: string) => id.toString()) || [];
+      progress.completedResources?.map((id: string) => id.toString()) || [];
   }
 
   const safeSteps: Array<{
@@ -109,8 +127,8 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
 
   return (
     <div className="space-y-12">
-      {/* Back & Manage */}
-      <div className="flex items-center justify-between gap-4 flex-wrap">
+      {/* Back & Actions */}
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <Link
           href="/roadmaps"
           className="inline-flex items-center gap-2 text-sm text-neutral-400 hover:text-neutral-200 transition"
@@ -118,38 +136,75 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
           ← Back to Roadmaps
         </Link>
 
-        {canModerate && (
+        <div className="flex items-center gap-2 flex-wrap">
           <Link
-            href={`/roadmaps/${roadmap.slug}/manage`}
-            className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-800 transition"
+            href={`/roadmaps/${roadmap.slug}/proposals`}
+            className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-neutral-700 hover:text-white transition"
           >
-            Manage roadmap
+            Proposals{openProposalCount > 0 ? ` (${openProposalCount})` : ""}
           </Link>
-        )}
+
+          <Link
+            href={`/roadmaps/${roadmap.slug}/changelog`}
+            className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-xs font-medium text-neutral-300 hover:border-neutral-700 hover:text-white transition"
+          >
+            Changelog
+          </Link>
+
+          <Link
+            href={
+              user ? `/roadmaps/${roadmap.slug}/proposals/new` : "/login"
+            }
+            className="rounded-md bg-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-900 hover:bg-white transition"
+          >
+            + Propose change
+          </Link>
+
+          {canModerate && (
+            <Link
+              href={`/roadmaps/${roadmap.slug}/manage`}
+              className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-800 transition"
+            >
+              Manage
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Header */}
       <header className="space-y-3">
-        <div className="flex items-center gap-3 flex-wrap">
-          <h1 className="h1 text-neutral-100">{roadmap.title}</h1>
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="h1 text-neutral-100">{roadmap.title}</h1>
 
-          {roadmap.status === "draft" && (
-            <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-400">
-              Draft
-            </span>
-          )}
+            {roadmap.status === "draft" && (
+              <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-400">
+                Draft
+              </span>
+            )}
 
-          {roadmap.status === "archived" && (
-            <span className="rounded-full border border-neutral-700 bg-neutral-900 px-3 py-1 text-xs font-medium text-neutral-400">
-              Archived
-            </span>
-          )}
+            {roadmap.status === "archived" && (
+              <span className="rounded-full border border-neutral-700 bg-neutral-900 px-3 py-1 text-xs font-medium text-neutral-400">
+                Archived
+              </span>
+            )}
 
-          {user && roadmapProgressPercent === 100 && totalResources > 0 && (
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
-              Completed
-            </span>
-          )}
+            {user && roadmapProgressPercent === 100 && totalResources > 0 && (
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
+                Completed
+              </span>
+            )}
+          </div>
+
+          <UpvoteButton
+            targetType="roadmap"
+            targetId={roadmap._id.toString()}
+            initialCount={roadmap.upvoteCount ?? 0}
+            initialVoted={Boolean(userRoadmapVote)}
+            canVote={Boolean(user)}
+            revalidateSlug={roadmap.slug}
+            label={`Upvote ${roadmap.title}`}
+          />
         </div>
 
         {roadmap.description && (

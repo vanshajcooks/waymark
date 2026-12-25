@@ -3,6 +3,7 @@ import Link from "next/link";
 import dbConnect from "../../../../lib/db";
 import User from "../../../../models/User";
 import Roadmap from "../../../../models/Roadmap";
+import ChangeProposal from "../../../../models/ChangeProposal";
 import { getAuthenticatedDbUser } from "../../../../lib/auth-guards";
 import EditProfileForm from "../../../../components/profile/EditProfileForm.client";
 
@@ -48,10 +49,36 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
         ],
       };
 
-  const roadmaps = await Roadmap.find(roadmapFilter)
-    .select("slug title domain status")
-    .sort({ updatedAt: -1 })
-    .lean();
+  const [roadmaps, approvedProposals] = await Promise.all([
+    Roadmap.find(roadmapFilter)
+      .select("slug title domain status")
+      .sort({ updatedAt: -1 })
+      .lean(),
+    ChangeProposal.find({
+      authorId: profileUser._id,
+      status: "approved",
+    })
+      .select("title roadmapId createdAt")
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .lean(),
+  ]);
+
+  const proposalRoadmapIds = Array.from(
+    new Set(approvedProposals.map((p) => p.roadmapId.toString()))
+  );
+  const proposalRoadmaps =
+    proposalRoadmapIds.length > 0
+      ? await Roadmap.find({ _id: { $in: proposalRoadmapIds } })
+          .select("slug title")
+          .lean()
+      : [];
+  const proposalRoadmapMap = new Map(
+    proposalRoadmaps.map((r) => [
+      r._id.toString(),
+      { slug: r.slug, title: r.title },
+    ])
+  );
 
   const joinedDate = profileUser.createdAt
     ? new Date(profileUser.createdAt).toLocaleDateString("en-US", {
@@ -130,6 +157,48 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
                 </li>
               )
             )}
+          </ul>
+        )}
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-sm font-medium text-neutral-300">
+          Approved Proposals ({approvedProposals.length})
+        </h2>
+
+        {approvedProposals.length === 0 ? (
+          <p className="text-sm text-neutral-500">
+            No approved change proposals yet.
+          </p>
+        ) : (
+          <ul className="grid gap-3 max-w-2xl">
+            {approvedProposals.map((p) => {
+              const rm = proposalRoadmapMap.get(p.roadmapId.toString());
+              const pid = p._id.toString();
+              return (
+                <li
+                  key={pid}
+                  className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4 hover:border-neutral-700 transition"
+                >
+                  {rm ? (
+                    <Link
+                      href={`/roadmaps/${rm.slug}/proposals/${pid}`}
+                      className="flex items-center justify-between gap-4"
+                    >
+                      <div>
+                        <p className="text-sm font-medium text-neutral-100">
+                          {p.title}
+                        </p>
+                        <p className="text-xs text-neutral-400">{rm.title}</p>
+                      </div>
+                      <span className="text-xs text-emerald-400">Approved</span>
+                    </Link>
+                  ) : (
+                    <p className="text-sm text-neutral-200">{p.title}</p>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
