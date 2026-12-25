@@ -1,4 +1,3 @@
-import Link from "next/link";
 import AppNavbar from "../../components/layout/AppNavbar";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
