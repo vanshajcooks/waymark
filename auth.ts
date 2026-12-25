@@ -14,8 +14,6 @@ export const {
 } = NextAuth({
   ...authConfig,
 
-  debug: true, // 👈 TEMP: helps us see auth errors clearly
-
   providers: [
     Credentials({
       name: "Credentials",
