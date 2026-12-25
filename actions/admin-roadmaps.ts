@@ -1,18 +1,18 @@
 "use server";
 
-import { auth } from "../auth";
 import dbConnect from "../lib/db";
 import Roadmap from "../models/Roadmap";
 import User from "../models/User";
 import { revalidatePath } from "next/cache";
+import { requireGlobalAdmin } from "../lib/auth-guards";
 import {
   addResourceSchema,
   addStepSchema,
+  adminResetPasswordSchema,
   createRoadmapSchema,
   deleteResourceSchema,
   deleteRoadmapSchema,
   deleteStepSchema,
-  isValidObjectId,
   moveResourceSchema,
   moveStepSchema,
   updateResourceSchema,
@@ -20,24 +20,8 @@ import {
   updateStepSchema,
 } from "../lib/validation";
 
-async function requireAdmin() {
-  const session = await auth();
-  if (!session?.user?.id || !isValidObjectId(session.user.id)) {
-    throw new Error("Unauthorized");
-  }
-
-  await dbConnect();
-
-  const dbUser = await User.findById(session.user.id).select("role").lean();
-  if (!dbUser || dbUser.role !== "admin") {
-    throw new Error("Unauthorized");
-  }
-
-  return session;
-}
-
 export async function createRoadmap(formData: FormData) {
-  await requireAdmin();
+  const admin = await requireGlobalAdmin();
 
   const parsed = createRoadmapSchema.safeParse({
     title: formData.get("title"),
@@ -51,6 +35,8 @@ export async function createRoadmap(formData: FormData) {
 
   const { title, slug, domain } = parsed.data;
 
+  await dbConnect();
+
   const existing = await Roadmap.findOne({ slug });
   if (existing) {
     throw new Error("Roadmap with this slug already exists");
@@ -60,6 +46,9 @@ export async function createRoadmap(formData: FormData) {
     title,
     slug,
     domain,
+    status: "published",
+    createdBy: admin.id,
+    contentUpdatedAt: new Date(),
     steps: [],
   });
 
@@ -68,7 +57,7 @@ export async function createRoadmap(formData: FormData) {
 }
 
 export async function deleteRoadmap(formData: FormData) {
-  await requireAdmin();
+  await requireGlobalAdmin();
 
   const parsed = deleteRoadmapSchema.safeParse({
     roadmapId: formData.get("roadmapId"),
@@ -78,6 +67,7 @@ export async function deleteRoadmap(formData: FormData) {
     throw new Error(parsed.error.issues[0]?.message ?? "Invalid roadmap id");
   }
 
+  await dbConnect();
   await Roadmap.findByIdAndDelete(parsed.data.roadmapId);
 
   revalidatePath("/admin");
@@ -85,7 +75,7 @@ export async function deleteRoadmap(formData: FormData) {
 }
 
 export async function updateRoadmap(formData: FormData) {
-  await requireAdmin();
+  await requireGlobalAdmin();
 
   const parsed = updateRoadmapSchema.safeParse({
     roadmapId: formData.get("roadmapId"),
@@ -100,6 +90,8 @@ export async function updateRoadmap(formData: FormData) {
 
   const { roadmapId, title, domain, slug } = parsed.data;
 
+  await dbConnect();
+
   const existing = await Roadmap.findOne({
     slug,
     _id: { $ne: roadmapId },
@@ -113,6 +105,7 @@ export async function updateRoadmap(formData: FormData) {
     title,
     domain,
     slug,
+    contentUpdatedAt: new Date(),
   });
 
   revalidatePath("/admin");
@@ -122,7 +115,7 @@ export async function updateRoadmap(formData: FormData) {
 }
 
 export async function addStep(formData: FormData) {
-  await requireAdmin();
+  await requireGlobalAdmin();
 
   const parsed = addStepSchema.safeParse({
     roadmapId: formData.get("roadmapId"),
@@ -136,6 +129,8 @@ export async function addStep(formData: FormData) {
 
   const { roadmapId, title, description } = parsed.data;
 
+  await dbConnect();
+
   const updated = await Roadmap.findByIdAndUpdate(
     roadmapId,
     {
@@ -146,6 +141,7 @@ export async function addStep(formData: FormData) {
           resources: [],
         },
       },
+      $set: { contentUpdatedAt: new Date() },
     },
     { new: true }
   );
@@ -157,7 +153,7 @@ export async function addStep(formData: FormData) {
 }
 
 export async function deleteStep(formData: FormData) {
-  await requireAdmin();
+  await requireGlobalAdmin();
 
   const parsed = deleteStepSchema.safeParse({
     roadmapId: formData.get("roadmapId"),
@@ -170,12 +166,15 @@ export async function deleteStep(formData: FormData) {
 
   const { roadmapId, stepId } = parsed.data;
 
+  await dbConnect();
+
   const updated = await Roadmap.findByIdAndUpdate(
     roadmapId,
     {
       $pull: {
         steps: { _id: stepId },
       },
+      $set: { contentUpdatedAt: new Date() },
     },
     { new: true }
   );
@@ -187,7 +186,7 @@ export async function deleteStep(formData: FormData) {
 }
 
 export async function addResource(formData: FormData) {
-  await requireAdmin();
+  await requireGlobalAdmin();
 
   const parsed = addResourceSchema.safeParse({
     roadmapId: formData.get("roadmapId"),
@@ -203,6 +202,8 @@ export async function addResource(formData: FormData) {
 
   const { roadmapId, stepId, title, url, type } = parsed.data;
 
+  await dbConnect();
+
   await Roadmap.updateOne(
     { _id: roadmapId, "steps._id": stepId },
     {
@@ -213,6 +214,7 @@ export async function addResource(formData: FormData) {
           type,
         },
       },
+      $set: { contentUpdatedAt: new Date() },
     }
   );
 
@@ -221,7 +223,7 @@ export async function addResource(formData: FormData) {
 }
 
 export async function deleteResource(formData: FormData) {
-  await requireAdmin();
+  await requireGlobalAdmin();
 
   const parsed = deleteResourceSchema.safeParse({
     roadmapId: formData.get("roadmapId"),
@@ -235,12 +237,15 @@ export async function deleteResource(formData: FormData) {
 
   const { roadmapId, stepId, resourceId } = parsed.data;
 
+  await dbConnect();
+
   await Roadmap.updateOne(
     { _id: roadmapId, "steps._id": stepId },
     {
       $pull: {
         "steps.$.resources": { _id: resourceId },
       },
+      $set: { contentUpdatedAt: new Date() },
     }
   );
 
@@ -253,12 +258,14 @@ export async function moveStep(
   stepId: string,
   direction: "up" | "down"
 ) {
-  await requireAdmin();
+  await requireGlobalAdmin();
 
   const parsed = moveStepSchema.safeParse({ roadmapId, stepId, direction });
   if (!parsed.success) {
     throw new Error(parsed.error.issues[0]?.message ?? "Invalid parameters");
   }
+
+  await dbConnect();
 
   const roadmap = await Roadmap.findById(parsed.data.roadmapId);
   if (!roadmap) {
@@ -280,6 +287,7 @@ export async function moveStep(
   const temp = roadmap.steps[index];
   roadmap.steps[index] = roadmap.steps[swapWith];
   roadmap.steps[swapWith] = temp;
+  roadmap.contentUpdatedAt = new Date();
 
   await roadmap.save();
 
@@ -293,7 +301,7 @@ export async function moveResource(
   resourceId: string,
   direction: "up" | "down"
 ) {
-  await requireAdmin();
+  await requireGlobalAdmin();
 
   const parsed = moveResourceSchema.safeParse({
     roadmapId,
@@ -304,6 +312,8 @@ export async function moveResource(
   if (!parsed.success) {
     throw new Error(parsed.error.issues[0]?.message ?? "Invalid parameters");
   }
+
+  await dbConnect();
 
   const roadmap = await Roadmap.findById(parsed.data.roadmapId);
   if (!roadmap) {
@@ -330,6 +340,7 @@ export async function moveResource(
   const temp = step.resources[index];
   step.resources[index] = step.resources[swapWith];
   step.resources[swapWith] = temp;
+  roadmap.contentUpdatedAt = new Date();
 
   await roadmap.save();
 
@@ -338,7 +349,7 @@ export async function moveResource(
 }
 
 export async function updateStep(formData: FormData) {
-  await requireAdmin();
+  await requireGlobalAdmin();
 
   const parsed = updateStepSchema.safeParse({
     roadmapId: formData.get("roadmapId"),
@@ -353,12 +364,15 @@ export async function updateStep(formData: FormData) {
 
   const { roadmapId, stepId, title, description } = parsed.data;
 
+  await dbConnect();
+
   await Roadmap.updateOne(
     { _id: roadmapId, "steps._id": stepId },
     {
       $set: {
         "steps.$.title": title,
         "steps.$.description": description,
+        contentUpdatedAt: new Date(),
       },
     }
   );
@@ -368,7 +382,7 @@ export async function updateStep(formData: FormData) {
 }
 
 export async function updateResource(formData: FormData) {
-  await requireAdmin();
+  await requireGlobalAdmin();
 
   const parsed = updateResourceSchema.safeParse({
     roadmapId: formData.get("roadmapId"),
@@ -385,6 +399,8 @@ export async function updateResource(formData: FormData) {
 
   const { roadmapId, stepId, resourceId, title, url, type } = parsed.data;
 
+  await dbConnect();
+
   await Roadmap.updateOne(
     {
       _id: roadmapId,
@@ -396,6 +412,7 @@ export async function updateResource(formData: FormData) {
         "steps.$[step].resources.$[res].title": title,
         "steps.$[step].resources.$[res].url": url,
         "steps.$[step].resources.$[res].type": type,
+        contentUpdatedAt: new Date(),
       },
     },
     {
@@ -405,4 +422,35 @@ export async function updateResource(formData: FormData) {
 
   revalidatePath(`/admin/roadmaps/${roadmapId}`);
   revalidatePath("/roadmaps");
+}
+
+/**
+ * Global admin password reset: sets a new password (hashed once by UserSchema
+ * pre("save")) and increments sessionVersion to immediately invalidate all
+ * active sessions for that user. Does not reject legacy usernames.
+ */
+export async function resetUserPassword(formData: FormData) {
+  await requireGlobalAdmin();
+
+  const parsed = adminResetPasswordSchema.safeParse({
+    userId: formData.get("userId"),
+    newPassword: formData.get("newPassword"),
+  });
+
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? "Invalid reset input");
+  }
+
+  await dbConnect();
+
+  const user = await User.findById(parsed.data.userId);
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  user.password = parsed.data.newPassword;
+  user.sessionVersion = (user.sessionVersion ?? 1) + 1;
+  await user.save();
+
+  revalidatePath("/admin");
 }

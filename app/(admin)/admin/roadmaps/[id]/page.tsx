@@ -1,7 +1,8 @@
 import dbConnect from "../../../../../lib/db";
 import Roadmap from "../../../../../models/Roadmap";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { isValidObjectId } from "../../../../../lib/validation";
+import { getAuthenticatedDbUser } from "../../../../../lib/auth-guards";
 import { updateRoadmap } from "../../../../../actions/admin-roadmaps";
 import { addStep, deleteStep, addResource, deleteResource } from "../../../../../actions/admin-roadmaps";
 import { moveStep } from "../../../../../actions/admin-roadmaps";
@@ -17,6 +18,11 @@ interface PageProps {
 }
 
 export default async function EditRoadmapPage({ params }: PageProps) {
+  const admin = await getAuthenticatedDbUser();
+  if (!admin || admin.role !== "admin") {
+    redirect("/roadmaps");
+  }
+
   const { id } = await params;
   if (!isValidObjectId(id)) {
     notFound();

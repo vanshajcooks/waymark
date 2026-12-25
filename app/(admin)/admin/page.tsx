@@ -1,12 +1,27 @@
+import { redirect } from "next/navigation";
 import dbConnect from "../../../lib/db";
 import Roadmap from "../../../models/Roadmap";
-import { createRoadmap, deleteRoadmap } from "../../../actions/admin-roadmaps";
+import User from "../../../models/User";
+import {
+  createRoadmap,
+  deleteRoadmap,
+  resetUserPassword,
+} from "../../../actions/admin-roadmaps";
+import { getAuthenticatedDbUser } from "../../../lib/auth-guards";
 import Link from "next/link";
 
 export default async function AdminPage() {
+  const admin = await getAuthenticatedDbUser();
+  if (!admin || admin.role !== "admin") {
+    redirect("/roadmaps");
+  }
+
   await dbConnect();
 
-  const roadmaps = await Roadmap.find().lean();
+  const [roadmaps, users] = await Promise.all([
+    Roadmap.find().lean(),
+    User.find().select("username role sessionVersion").sort({ username: 1 }).lean(),
+  ]);
 
   return (
     <div className="space-y-12">
@@ -127,6 +142,57 @@ export default async function AdminPage() {
         {roadmaps.length === 0 && (
           <div className="p-4 text-sm text-neutral-500">No roadmaps found.</div>
         )}
+      </section>
+
+      {/* Admin Password Reset */}
+      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-sm font-medium text-neutral-200">
+            Reset user password
+          </h2>
+          <p className="text-xs text-neutral-400">
+            Sets a new password and immediately invalidates all active sessions
+            for the selected user.
+          </p>
+        </div>
+
+        <form action={resetUserPassword} className="grid gap-3 max-w-md">
+          <select
+            name="userId"
+            required
+            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+          >
+            <option value="">Select user...</option>
+            {users.map(
+              (u: {
+                _id: { toString(): string };
+                username: string;
+                role: string;
+              }) => (
+                <option key={u._id.toString()} value={u._id.toString()}>
+                  {u.username} ({u.role})
+                </option>
+              )
+            )}
+          </select>
+
+          <input
+            type="password"
+            name="newPassword"
+            placeholder="New password (min 8 characters)"
+            minLength={8}
+            maxLength={128}
+            required
+            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+          />
+
+          <button
+            type="submit"
+            className="mt-1 w-fit rounded bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-white transition"
+          >
+            Reset password
+          </button>
+        </form>
       </section>
     </div>
   );

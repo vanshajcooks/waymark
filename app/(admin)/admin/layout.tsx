@@ -1,26 +1,19 @@
-import { auth } from "../../../auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import dbConnect from "../../../lib/db";
-import User from "../../../models/User";
-import { isValidObjectId } from "../../../lib/validation";
+import { getAuthenticatedDbUser } from "../../../lib/auth-guards";
 
 export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
+  const user = await getAuthenticatedDbUser();
 
-  // Must be logged in
-  if (!session?.user?.id || !isValidObjectId(session.user.id)) {
+  if (!user) {
     redirect("/login");
   }
 
-  // Verify admin role against database
-  await dbConnect();
-  const dbUser = await User.findById(session.user.id).select("role").lean();
-  if (!dbUser || dbUser.role !== "admin") {
+  if (user.role !== "admin") {
     redirect("/roadmaps");
   }
 
