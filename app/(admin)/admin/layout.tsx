@@ -1,6 +1,9 @@
 import { auth } from "../../../auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import dbConnect from "../../../lib/db";
+import User from "../../../models/User";
+import { isValidObjectId } from "../../../lib/validation";
 
 export default async function AdminLayout({
   children,
@@ -10,12 +13,14 @@ export default async function AdminLayout({
   const session = await auth();
 
   // Must be logged in
-  if (!session) {
+  if (!session?.user?.id || !isValidObjectId(session.user.id)) {
     redirect("/login");
   }
 
-  // Must be admin
-  if (session.user.role !== "admin") {
+  // Verify admin role against database
+  await dbConnect();
+  const dbUser = await User.findById(session.user.id).select("role").lean();
+  if (!dbUser || dbUser.role !== "admin") {
     redirect("/roadmaps");
   }
 
