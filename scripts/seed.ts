@@ -4,9 +4,9 @@ import path from "path";
 dotenv.config({ path: path.resolve(process.cwd(), ".env.local") });
 
 import dbConnect from "../lib/db";
-import Roadmap from "../models/Roadmap";
+import Roadmap, { type ResourceType } from "../models/Roadmap";
 import User from "../models/User";
-import { isSafeHttpUrl } from "../lib/validation";
+import { isSafeHttpUrl, resourceTypeSchema } from "../lib/validation";
 
 import { frontendRoadmap } from "../data/frontend-roadmap";
 import { advancedUIAnimationRoadmap } from "../data/advanced-ui-animation-roadmap";
@@ -62,7 +62,22 @@ async function seed() {
       continue;
     }
 
-    await Roadmap.create(roadmap);
+    await Roadmap.create({
+      slug: roadmap.slug,
+      title: roadmap.title,
+      domain: roadmap.domain,
+      status: "published" as const,
+      contentUpdatedAt: new Date(),
+      steps: roadmap.steps.map((step) => ({
+        title: step.title,
+        description: step.description,
+        resources: step.resources.map((res) => ({
+          title: res.title,
+          url: res.url,
+          type: resourceTypeSchema.parse(res.type) as ResourceType,
+        })),
+      })),
+    });
     inserted += 1;
   }
 

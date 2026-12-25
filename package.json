@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "seed": "tsx scripts/seed.ts",
-    "audit:urls": "tsx scripts/audit-urls.ts"
+    "audit:urls": "tsx scripts/audit-urls.ts",
+    "migrate:waymark": "tsx scripts/migrate-waymark.ts"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
