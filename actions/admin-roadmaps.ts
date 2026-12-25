@@ -68,7 +68,10 @@ export async function deleteRoadmap(formData: FormData) {
   }
 
   await dbConnect();
-  await Roadmap.findByIdAndDelete(parsed.data.roadmapId);
+  // Archive instead of hard-deleting so existing user progress is preserved
+  await Roadmap.findByIdAndUpdate(parsed.data.roadmapId, {
+    $set: { status: "archived", contentUpdatedAt: new Date() },
+  });
 
   revalidatePath("/admin");
   revalidatePath("/roadmaps");
@@ -168,13 +171,19 @@ export async function deleteStep(formData: FormData) {
 
   await dbConnect();
 
-  const updated = await Roadmap.findByIdAndUpdate(
-    roadmapId,
+  // Archive instead of hard-deleting so user progress is preserved
+  const updated = await Roadmap.findOneAndUpdate(
+    { _id: roadmapId, "steps._id": stepId },
     {
-      $pull: {
-        steps: { _id: stepId },
+      $set: {
+        "steps.$.archivedAt": new Date(),
+        contentUpdatedAt: new Date(),
       },
-      $set: { contentUpdatedAt: new Date() },
+      $inc: {
+        version: 1,
+        structureRevision: 1,
+        "steps.$.revision": 1,
+      },
     },
     { new: true }
   );
@@ -239,13 +248,25 @@ export async function deleteResource(formData: FormData) {
 
   await dbConnect();
 
+  // Archive instead of hard-deleting so user progress is preserved
   await Roadmap.updateOne(
-    { _id: roadmapId, "steps._id": stepId },
     {
-      $pull: {
-        "steps.$.resources": { _id: resourceId },
+      _id: roadmapId,
+      "steps._id": stepId,
+      "steps.resources._id": resourceId,
+    },
+    {
+      $set: {
+        "steps.$[step].resources.$[res].archivedAt": new Date(),
+        contentUpdatedAt: new Date(),
       },
-      $set: { contentUpdatedAt: new Date() },
+      $inc: {
+        version: 1,
+        "steps.$[step].resources.$[res].revision": 1,
+      },
+    },
+    {
+      arrayFilters: [{ "step._id": stepId }, { "res._id": resourceId }],
     }
   );
 
