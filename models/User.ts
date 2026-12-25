@@ -28,7 +28,7 @@ const UserSchema = new Schema(
 );
 
 /* 🔐 Hash password before saving */
-UserSchema.pre("save", async function (this: any) {
+UserSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
 
   const salt = await bcrypt.genSalt(10);
