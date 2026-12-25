@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
 
 import dbConnect from "../../../../lib/db";
 import Roadmap from "../../../../models/Roadmap";
@@ -41,26 +42,48 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
   }).lean();
 
   const completedResources: string[] =
-    progress?.completedResources?.map((id: any) => id.toString()) || [];
+    progress?.completedResources?.map((id: string) => id.toString()) || [];
 
   // 🧼 Prepare safe steps for client components
-  const safeSteps = roadmap.steps.map((step: any) => ({
-    id: step._id.toString(),
-    title: step.title,
-    description: step.description,
-    resources: Array.isArray(step.resources)
-      ? step.resources.map((res: any) => ({
-          id: res._id?.toString(),
-          title: res.title,
-          url: res.url,
-          type: res.type,
-        }))
-      : [],
-  }));
+  const safeSteps: Array<{
+    id: string;
+    title: string;
+    description?: string;
+    resources: Array<{
+      id: string;
+      title: string;
+      url: string;
+      type: "article" | "video" | "tool";
+    }>;
+  }> = roadmap.steps.map(
+    (step: {
+      _id: string;
+      title: string;
+      description?: string;
+      resources?: Array<{
+        _id?: string;
+        title: string;
+        url: string;
+        type: "article" | "video" | "tool";
+      }>;
+    }) => ({
+      id: step._id.toString(),
+      title: step.title,
+      description: step.description,
+      resources: Array.isArray(step.resources)
+        ? step.resources.map((res) => ({
+            id: res._id?.toString() ?? "",
+            title: res.title,
+            url: res.url,
+            type: res.type,
+          }))
+        : [],
+    })
+  );
 
   // 📈 Resource-based roadmap progress (single source of truth)
   const totalResources = safeSteps.reduce(
-    (acc: number, step: any) => acc + step.resources.length,
+    (acc: number, step) => acc + step.resources.length,
     0
   );
 
@@ -76,12 +99,12 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
     <div className="space-y-12">
       {/* Back */}
       <div>
-        <a
+        <Link
           href="/roadmaps"
           className="inline-flex items-center gap-2 text-sm text-neutral-400 hover:text-neutral-200 transition"
         >
           ← Back to Roadmaps
-        </a>
+        </Link>
       </div>
 
       {/* Header */}
