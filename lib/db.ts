@@ -1,8 +1,4 @@
 import mongoose from "mongoose";
-import dotenv from "dotenv";
-
-// 🔑 Explicitly load .env.local for CLI scripts
-dotenv.config({ path: ".env.local" });
 
 interface MongooseCache {
   conn: typeof mongoose | null;
@@ -10,7 +6,6 @@ interface MongooseCache {
 }
 
 declare global {
-  // eslint-disable-next-line no-var
   var mongoose: MongooseCache | undefined;
 }
 
