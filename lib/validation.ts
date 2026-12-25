@@ -251,3 +251,39 @@ export const roadmapMoveResourceSchema = z.object({
   resourceId: stableIdSchema,
   direction: z.enum(["up", "down"]),
 });
+
+export const proposalOperationTypeSchema = z.enum([
+  "add_step",
+  "update_step",
+  "archive_step",
+  "reorder_steps",
+  "add_resource",
+  "update_resource",
+  "archive_resource",
+]);
+
+export const createProposalSchema = z.object({
+  roadmapId: objectIdSchema,
+  title: z.string().trim().min(3, "Title must be at least 3 characters").max(150),
+  reason: z.string().trim().min(5, "Please explain why this change is needed").max(1000),
+  operationType: proposalOperationTypeSchema,
+  stepId: z.string().trim().max(100).optional(),
+  afterStepId: z.string().trim().max(100).optional(),
+  resourceId: z.string().trim().max(100).optional(),
+  orderedStepIds: z.array(stableIdSchema).optional(),
+  payloadTitle: z.string().trim().max(200).optional(),
+  payloadDescription: z.string().trim().max(1000).optional(),
+  payloadUrl: z.string().trim().max(2048).optional(),
+  payloadResourceType: resourceTypeSchema.optional(),
+  payloadIsFree: z.boolean().optional(),
+});
+
+export const reviewProposalSchema = z.object({
+  proposalId: objectIdSchema,
+  reviewNote: z.string().trim().max(500).optional().default(""),
+});
+
+export const voteSchema = z.object({
+  targetType: z.enum(["roadmap", "proposal", "resource", "comment"]),
+  targetId: z.string().trim().min(1).max(160),
+});
