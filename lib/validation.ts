@@ -151,3 +151,103 @@ export const toggleProgressSchema = z.object({
   roadmapId: objectIdSchema,
   resourceId: z.string().trim().min(1, "Invalid resource id").max(100),
 });
+
+export function parseTagsInput(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const part of raw.split(",")) {
+    const tag = part.trim().toLowerCase();
+    if (tag.length >= 1 && tag.length <= 30 && !seen.has(tag)) {
+      seen.add(tag);
+      result.push(tag);
+      if (result.length >= 10) break;
+    }
+  }
+  return result;
+}
+
+export function parseIsFreeInput(
+  raw: FormDataEntryValue | null
+): boolean | undefined {
+  if (raw === "true") return true;
+  if (raw === "false") return false;
+  return undefined;
+}
+
+export const stableIdSchema = z
+  .string()
+  .trim()
+  .min(1, "Invalid target id")
+  .max(100, "Invalid target id");
+
+export const createDraftRoadmapSchema = z.object({
+  title: z.string().trim().min(2, "Title is too short").max(150),
+  slug: slugSchema,
+  domain: z.string().trim().min(2, "Domain is too short").max(100),
+  description: z.string().trim().max(500).optional().default(""),
+  tags: z.array(z.string().trim().min(1).max(30)).max(10).optional().default([]),
+});
+
+export const updateRoadmapMetaSchema = createDraftRoadmapSchema.extend({
+  roadmapId: objectIdSchema,
+});
+
+export const setRoadmapStatusSchema = z.object({
+  roadmapId: objectIdSchema,
+  status: z.enum(["draft", "published", "archived"]),
+});
+
+export const addModeratorSchema = z.object({
+  roadmapId: objectIdSchema,
+  username: z.string().trim().toLowerCase().min(3).max(60),
+});
+
+export const removeModeratorSchema = z.object({
+  roadmapId: objectIdSchema,
+  userId: objectIdSchema,
+});
+
+export const roadmapStepActionSchema = z.object({
+  roadmapId: objectIdSchema,
+  stepId: stableIdSchema,
+});
+
+export const roadmapStepUpdateSchema = z.object({
+  roadmapId: objectIdSchema,
+  stepId: stableIdSchema,
+  title: z.string().trim().min(1, "Step title is required").max(200),
+  description: z.string().trim().max(1000).optional().default(""),
+});
+
+export const roadmapResourceAddSchema = z.object({
+  roadmapId: objectIdSchema,
+  stepId: stableIdSchema,
+  title: z.string().trim().min(1, "Resource title is required").max(200),
+  url: safeHttpUrlSchema,
+  type: resourceTypeSchema,
+  isFree: z.boolean().optional(),
+});
+
+export const roadmapResourceUpdateSchema = roadmapResourceAddSchema.extend({
+  resourceId: stableIdSchema,
+});
+
+export const roadmapResourceTargetSchema = z.object({
+  roadmapId: objectIdSchema,
+  stepId: stableIdSchema,
+  resourceId: stableIdSchema,
+});
+
+export const roadmapMoveStepSchema = z.object({
+  roadmapId: objectIdSchema,
+  stepId: stableIdSchema,
+  direction: z.enum(["up", "down"]),
+});
+
+export const roadmapMoveResourceSchema = z.object({
+  roadmapId: objectIdSchema,
+  stepId: stableIdSchema,
+  resourceId: stableIdSchema,
+  direction: z.enum(["up", "down"]),
+});

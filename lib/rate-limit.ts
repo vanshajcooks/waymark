@@ -93,3 +93,8 @@ export const authRateLimiter = new InMemoryRateLimiter({
   windowMs: 15 * 60 * 1000,
   maxRequests: 10,
 });
+
+export const writeRateLimiter = new InMemoryRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  maxRequests: 30,
+});
