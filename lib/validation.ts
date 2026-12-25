@@ -1,0 +1,114 @@
+import { z } from "zod";
+
+const OBJECT_ID_REGEX = /^[a-f\d]{24}$/i;
+const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function isValidObjectId(value: string): boolean {
+  return OBJECT_ID_REGEX.test(value);
+}
+
+/**
+ * Only allow absolute http:// and https:// URLs.
+ * Rejects javascript:, data:, vbscript:, file:, protocol-relative, etc.
+ */
+export function isSafeHttpUrl(rawUrl: string): boolean {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export const objectIdSchema = z
+  .string()
+  .trim()
+  .refine(isValidObjectId, { message: "Invalid ObjectId" });
+
+export const safeHttpUrlSchema = z
+  .string()
+  .trim()
+  .max(2048, "URL is too long")
+  .refine(isSafeHttpUrl, {
+    message: "URL must be a valid http:// or https:// link",
+  });
+
+export const slugSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(2, "Slug must be at least 2 characters")
+  .max(100, "Slug must be at most 100 characters")
+  .refine((val) => SLUG_REGEX.test(val), {
+    message: "Slug must contain only lowercase letters, numbers, and hyphens",
+  });
+
+export const resourceTypeSchema = z.enum(["article", "video", "tool"]);
+
+export const createRoadmapSchema = z.object({
+  title: z.string().trim().min(2, "Title is too short").max(150),
+  slug: slugSchema,
+  domain: z.string().trim().min(2, "Domain is too short").max(100),
+});
+
+export const updateRoadmapSchema = createRoadmapSchema.extend({
+  roadmapId: objectIdSchema,
+});
+
+export const deleteRoadmapSchema = z.object({
+  roadmapId: objectIdSchema,
+});
+
+export const addStepSchema = z.object({
+  roadmapId: objectIdSchema,
+  title: z.string().trim().min(1, "Step title is required").max(200),
+  description: z.string().trim().max(1000).optional().default(""),
+});
+
+export const updateStepSchema = addStepSchema.extend({
+  stepId: objectIdSchema,
+});
+
+export const deleteStepSchema = z.object({
+  roadmapId: objectIdSchema,
+  stepId: objectIdSchema,
+});
+
+export const addResourceSchema = z.object({
+  roadmapId: objectIdSchema,
+  stepId: objectIdSchema,
+  title: z.string().trim().min(1, "Resource title is required").max(200),
+  url: safeHttpUrlSchema,
+  type: resourceTypeSchema,
+});
+
+export const updateResourceSchema = addResourceSchema.extend({
+  resourceId: objectIdSchema,
+});
+
+export const deleteResourceSchema = z.object({
+  roadmapId: objectIdSchema,
+  stepId: objectIdSchema,
+  resourceId: objectIdSchema,
+});
+
+export const moveStepSchema = z.object({
+  roadmapId: objectIdSchema,
+  stepId: objectIdSchema,
+  direction: z.enum(["up", "down"]),
+});
+
+export const moveResourceSchema = z.object({
+  roadmapId: objectIdSchema,
+  stepId: objectIdSchema,
+  resourceId: objectIdSchema,
+  direction: z.enum(["up", "down"]),
+});
+
+export const toggleProgressSchema = z.object({
+  roadmapId: objectIdSchema,
+  resourceId: z.string().trim().min(1, "Invalid resource id").max(100),
+});
