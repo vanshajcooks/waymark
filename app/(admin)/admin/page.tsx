@@ -1,14 +1,11 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import dbConnect from "../../../lib/db";
 import Roadmap from "../../../models/Roadmap";
 import User from "../../../models/User";
-import {
-  createRoadmap,
-  deleteRoadmap,
-  resetUserPassword,
-} from "../../../actions/admin-roadmaps";
+import { createRoadmap, deleteRoadmap } from "../../../actions/admin-roadmaps";
 import { getAuthenticatedDbUser } from "../../../lib/auth-guards";
-import Link from "next/link";
+import AdminPasswordResetForm from "../../../components/admin/AdminPasswordResetForm.client";
 
 export default async function AdminPage() {
   const admin = await getAuthenticatedDbUser();
@@ -20,11 +17,44 @@ export default async function AdminPage() {
 
   const [roadmaps, users] = await Promise.all([
     Roadmap.find().lean(),
-    User.find().select("username role sessionVersion").sort({ username: 1 }).lean(),
+    User.find()
+      .select("username role sessionVersion")
+      .sort({ username: 1 })
+      .lean(),
   ]);
 
+  const roadmapItems = roadmaps.map(
+    (r: {
+      _id: { toString(): string };
+      title: string;
+      domain: string;
+      slug: string;
+      status?: string;
+      steps: unknown[];
+    }) => ({
+      id: r._id.toString(),
+      title: r.title,
+      domain: r.domain,
+      slug: r.slug,
+      status: r.status ?? "published",
+      stepCount: Array.isArray(r.steps) ? r.steps.length : 0,
+    })
+  );
+
+  const userOptions = (
+    users as Array<{
+      _id: { toString(): string };
+      username: string;
+      role: string;
+    }>
+  ).map((u) => ({
+    id: u._id.toString(),
+    username: u.username,
+    role: u.role,
+  }));
+
   return (
-    <div className="space-y-12">
+    <div className="space-y-10 sm:space-y-12">
       {/* Header */}
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Roadmaps</h1>
@@ -34,35 +64,53 @@ export default async function AdminPage() {
       </header>
 
       {/* Create Roadmap */}
-      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 space-y-4">
+      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 sm:p-6 space-y-4">
         <h2 className="text-sm font-medium text-neutral-200">
           Create new roadmap
         </h2>
 
         <form action={createRoadmap} className="grid gap-3 max-w-md">
-          <input
-            type="text"
-            name="title"
-            placeholder="Roadmap title"
-            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
-            required
-          />
+          <div className="space-y-1">
+            <label htmlFor="admin-rm-title" className="text-xs text-neutral-400">
+              Title
+            </label>
+            <input
+              id="admin-rm-title"
+              type="text"
+              name="title"
+              placeholder="Roadmap title"
+              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+              required
+            />
+          </div>
 
-          <input
-            type="text"
-            name="slug"
-            placeholder="Slug (e.g. web-development)"
-            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
-            required
-          />
+          <div className="space-y-1">
+            <label htmlFor="admin-rm-slug" className="text-xs text-neutral-400">
+              Slug
+            </label>
+            <input
+              id="admin-rm-slug"
+              type="text"
+              name="slug"
+              placeholder="Slug (e.g. web-development)"
+              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+              required
+            />
+          </div>
 
-          <input
-            type="text"
-            name="domain"
-            placeholder="Domain (e.g. Web Development)"
-            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
-            required
-          />
+          <div className="space-y-1">
+            <label htmlFor="admin-rm-domain" className="text-xs text-neutral-400">
+              Domain
+            </label>
+            <input
+              id="admin-rm-domain"
+              type="text"
+              name="domain"
+              placeholder="Domain (e.g. Web Development)"
+              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+              required
+            />
+          </div>
 
           <button
             type="submit"
@@ -73,85 +121,138 @@ export default async function AdminPage() {
         </form>
       </section>
 
-      {/* Existing Roadmaps */}
-      <section className="rounded-lg border border-neutral-800 overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-neutral-900 text-neutral-400">
-            <tr>
-              <th className="px-4 py-3 text-left font-medium">Title</th>
-              <th className="px-4 py-3 text-left font-medium">Domain</th>
-              <th className="px-4 py-3 text-left font-medium">Slug</th>
-              <th className="px-4 py-3 text-left font-medium">Status</th>
-              <th className="px-4 py-3 text-left font-medium">Steps</th>
-              <th className="px-4 py-3 text-left font-medium">Edit</th>
-              <th className="px-4 py-3 text-left font-medium">Archive</th>
-            </tr>
-          </thead>
+      {/* Existing Roadmaps — Mobile Cards (< md) */}
+      <section className="space-y-3 md:hidden">
+        <h2 className="text-sm font-medium text-neutral-300">
+          All roadmaps ({roadmapItems.length})
+        </h2>
 
-          <tbody>
-            {roadmaps.map(
-              (roadmap: {
-                _id: { toString(): string };
-                title: string;
-                domain: string;
-                slug: string;
-                status?: string;
-                steps: unknown[];
-              }) => (
-              <tr
-                key={roadmap._id.toString()}
-                className="border-t border-neutral-800 hover:bg-neutral-900/50 transition"
+        {roadmapItems.length === 0 ? (
+          <div className="rounded-lg border border-neutral-800 p-4 text-sm text-neutral-500">
+            No roadmaps found.
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {roadmapItems.map((roadmap) => (
+              <li
+                key={roadmap.id}
+                className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-4 space-y-3"
               >
-                <td className="px-4 py-3 font-medium">{roadmap.title}</td>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-medium text-neutral-100 break-words">
+                      {roadmap.title}
+                    </p>
+                    <p className="text-xs text-neutral-400">
+                      {roadmap.domain} · /{roadmap.slug}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-neutral-700 bg-neutral-950 px-2.5 py-0.5 text-[11px] capitalize text-neutral-300">
+                    {roadmap.status}
+                  </span>
+                </div>
 
-                <td className="px-4 py-3 text-neutral-300">{roadmap.domain}</td>
-
-                <td className="px-4 py-3 text-neutral-500">{roadmap.slug}</td>
-
-                <td className="px-4 py-3 text-xs capitalize text-neutral-400">
-                  {roadmap.status ?? "published"}
-                </td>
-
-                <td className="px-4 py-3 text-neutral-400">
-                  {roadmap.steps.length}
-                </td>
-
-                <td className="px-4 py-3">
-                  <Link
-                    href={`/roadmaps/${roadmap.slug}/manage`}
-                    className="text-neutral-300 hover:text-white transition"
-                  >
-                    Manage
-                  </Link>
-                </td>
-
-                <td className="px-4 py-3">
-                  <form action={deleteRoadmap}>
-                    <input
-                      type="hidden"
-                      name="roadmapId"
-                      value={roadmap._id.toString()}
-                    />
-                    <button
-                      type="submit"
-                      className="text-neutral-500 hover:text-amber-400 transition"
+                <div className="flex items-center justify-between border-t border-neutral-800 pt-2.5 text-xs">
+                  <span className="text-neutral-400">
+                    {roadmap.stepCount} steps
+                  </span>
+                  <div className="flex items-center gap-4">
+                    <Link
+                      href={`/roadmaps/${roadmap.slug}/manage`}
+                      className="font-medium text-neutral-200 hover:text-white transition"
                     >
-                      Archive
-                    </button>
-                  </form>
-                </td>
-              </tr>
+                      Manage
+                    </Link>
+                    <form action={deleteRoadmap}>
+                      <input
+                        type="hidden"
+                        name="roadmapId"
+                        value={roadmap.id}
+                      />
+                      <button
+                        type="submit"
+                        className="text-neutral-400 hover:text-amber-400 transition"
+                      >
+                        Archive
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </li>
             ))}
-          </tbody>
-        </table>
+          </ul>
+        )}
+      </section>
 
-        {roadmaps.length === 0 && (
+      {/* Existing Roadmaps — Desktop Table (>= md) */}
+      <section className="hidden md:block rounded-lg border border-neutral-800 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-neutral-900 text-neutral-400">
+              <tr>
+                <th className="px-4 py-3 text-left font-medium">Title</th>
+                <th className="px-4 py-3 text-left font-medium">Domain</th>
+                <th className="px-4 py-3 text-left font-medium">Slug</th>
+                <th className="px-4 py-3 text-left font-medium">Status</th>
+                <th className="px-4 py-3 text-left font-medium">Steps</th>
+                <th className="px-4 py-3 text-left font-medium">Manage</th>
+                <th className="px-4 py-3 text-left font-medium">Archive</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {roadmapItems.map((roadmap) => (
+                <tr
+                  key={roadmap.id}
+                  className="border-t border-neutral-800 hover:bg-neutral-900/50 transition"
+                >
+                  <td className="px-4 py-3 font-medium">{roadmap.title}</td>
+                  <td className="px-4 py-3 text-neutral-300">
+                    {roadmap.domain}
+                  </td>
+                  <td className="px-4 py-3 text-neutral-500">{roadmap.slug}</td>
+                  <td className="px-4 py-3 text-xs capitalize text-neutral-400">
+                    {roadmap.status}
+                  </td>
+                  <td className="px-4 py-3 text-neutral-400">
+                    {roadmap.stepCount}
+                  </td>
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/roadmaps/${roadmap.slug}/manage`}
+                      className="text-neutral-300 hover:text-white transition"
+                    >
+                      Manage
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3">
+                    <form action={deleteRoadmap}>
+                      <input
+                        type="hidden"
+                        name="roadmapId"
+                        value={roadmap.id}
+                      />
+                      <button
+                        type="submit"
+                        className="text-neutral-500 hover:text-amber-400 transition"
+                      >
+                        Archive
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {roadmapItems.length === 0 && (
           <div className="p-4 text-sm text-neutral-500">No roadmaps found.</div>
         )}
       </section>
 
       {/* Admin Password Reset */}
-      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 space-y-4">
+      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 sm:p-6 space-y-4">
         <div className="space-y-1">
           <h2 className="text-sm font-medium text-neutral-200">
             Reset user password
@@ -162,43 +263,7 @@ export default async function AdminPage() {
           </p>
         </div>
 
-        <form action={resetUserPassword} className="grid gap-3 max-w-md">
-          <select
-            name="userId"
-            required
-            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
-          >
-            <option value="">Select user...</option>
-            {users.map(
-              (u: {
-                _id: { toString(): string };
-                username: string;
-                role: string;
-              }) => (
-                <option key={u._id.toString()} value={u._id.toString()}>
-                  {u.username} ({u.role})
-                </option>
-              )
-            )}
-          </select>
-
-          <input
-            type="password"
-            name="newPassword"
-            placeholder="New password (min 8 characters)"
-            minLength={8}
-            maxLength={128}
-            required
-            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
-          />
-
-          <button
-            type="submit"
-            className="mt-1 w-fit rounded bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-white transition"
-          >
-            Reset password
-          </button>
-        </form>
+        <AdminPasswordResetForm users={userOptions} />
       </section>
     </div>
   );
