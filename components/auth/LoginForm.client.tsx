@@ -95,6 +95,7 @@ export default function LoginForm({
               name="username"
               type="text"
               required
+              autoComplete="username"
               autoFocus
               className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-700"
             />
@@ -109,6 +110,7 @@ export default function LoginForm({
               name="password"
               type="password"
               required
+              autoComplete="current-password"
               className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-700"
             />
           </div>
