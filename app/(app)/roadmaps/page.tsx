@@ -24,10 +24,12 @@ export default async function RoadmapsPage() {
 
   // Map: roadmapId → completed resource count
   const progressMap = new Map<string, number>(
-    progressDocs.map((p: any) => [
-      p.roadmapId.toString(),
-      Array.isArray(p.completedResources) ? p.completedResources.length : 0,
-    ])
+    progressDocs.map(
+      (p: { roadmapId: { toString(): string }; completedResources?: unknown[] }) => [
+        p.roadmapId.toString(),
+        Array.isArray(p.completedResources) ? p.completedResources.length : 0,
+      ]
+    )
   );
 
   return (
@@ -44,13 +46,21 @@ export default async function RoadmapsPage() {
 
       {/* Roadmap Cards */}
       <ul className="grid gap-4">
-        {roadmaps.map((roadmap: any) => {
-          // 🧮 Total resources
-          const totalResources = roadmap.steps.reduce(
-            (acc: number, step: any) =>
-              acc + (Array.isArray(step.resources) ? step.resources.length : 0),
-            0
-          );
+        {roadmaps.map(
+          (roadmap: {
+            _id: { toString(): string };
+            slug: string;
+            title: string;
+            domain: string;
+            steps: Array<{ resources?: unknown[] }>;
+          }) => {
+            // 🧮 Total resources
+            const totalResources = roadmap.steps.reduce(
+              (acc: number, step) =>
+                acc +
+                (Array.isArray(step.resources) ? step.resources.length : 0),
+              0
+            );
 
           const completedResources =
             progressMap.get(roadmap._id.toString()) ?? 0;
