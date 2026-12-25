@@ -81,9 +81,10 @@ export default async function AdminPage() {
               <th className="px-4 py-3 text-left font-medium">Title</th>
               <th className="px-4 py-3 text-left font-medium">Domain</th>
               <th className="px-4 py-3 text-left font-medium">Slug</th>
+              <th className="px-4 py-3 text-left font-medium">Status</th>
               <th className="px-4 py-3 text-left font-medium">Steps</th>
               <th className="px-4 py-3 text-left font-medium">Edit</th>
-              <th className="px-4 py-3 text-left font-medium">Delete</th>
+              <th className="px-4 py-3 text-left font-medium">Archive</th>
             </tr>
           </thead>
 
@@ -94,6 +95,7 @@ export default async function AdminPage() {
                 title: string;
                 domain: string;
                 slug: string;
+                status?: string;
                 steps: unknown[];
               }) => (
               <tr
@@ -106,16 +108,20 @@ export default async function AdminPage() {
 
                 <td className="px-4 py-3 text-neutral-500">{roadmap.slug}</td>
 
+                <td className="px-4 py-3 text-xs capitalize text-neutral-400">
+                  {roadmap.status ?? "published"}
+                </td>
+
                 <td className="px-4 py-3 text-neutral-400">
                   {roadmap.steps.length}
                 </td>
 
                 <td className="px-4 py-3">
                   <Link
-                    href={`/admin/roadmaps/${roadmap._id.toString()}`}
+                    href={`/roadmaps/${roadmap.slug}/manage`}
                     className="text-neutral-300 hover:text-white transition"
                   >
-                    Edit
+                    Manage
                   </Link>
                 </td>
 
@@ -128,9 +134,9 @@ export default async function AdminPage() {
                     />
                     <button
                       type="submit"
-                      className="text-neutral-500 hover:text-red-400 transition"
+                      className="text-neutral-500 hover:text-amber-400 transition"
                     >
-                      Delete
+                      Archive
                     </button>
                   </form>
                 </td>
