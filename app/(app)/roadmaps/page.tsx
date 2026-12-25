@@ -9,12 +9,22 @@ export default async function RoadmapsPage() {
 
   await dbConnect();
 
-  // Show published roadmaps (and legacy roadmaps created before `status` existed)
-  const roadmaps = await Roadmap.find({
-    $or: [{ status: "published" }, { status: { $exists: false } }],
-  })
-    .select("title domain slug steps")
-    .lean();
+  const [roadmaps, userDrafts] = await Promise.all([
+    Roadmap.find({
+      $or: [{ status: "published" }, { status: { $exists: false } }],
+    })
+      .select("title domain slug steps")
+      .lean(),
+    user
+      ? Roadmap.find({
+          status: "draft",
+          $or: [{ createdBy: user.id }, { moderators: user.id }],
+        })
+          .select("title domain slug")
+          .sort({ updatedAt: -1 })
+          .lean()
+      : [],
+  ]);
 
   const progressMap = new Map<string, number>();
   if (user) {
@@ -33,16 +43,64 @@ export default async function RoadmapsPage() {
   return (
     <div className="space-y-10">
       {/* Header */}
-      <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight text-neutral-100">
-          Roadmaps
-        </h1>
-        <p className="text-neutral-400">
-          {user
-            ? "Track your learning progress across domains."
-            : "Browse community learning roadmaps. Sign in to track your progress."}
-        </p>
+      <header className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-semibold tracking-tight text-neutral-100">
+            Roadmaps
+          </h1>
+          <p className="text-neutral-400">
+            {user
+              ? "Track your learning progress across domains."
+              : "Browse community learning roadmaps. Sign in to track your progress."}
+          </p>
+        </div>
+
+        {user && (
+          <Link
+            href="/roadmaps/new"
+            className="rounded-md bg-neutral-200 px-4 py-2 text-xs font-medium text-neutral-900 transition hover:bg-white"
+          >
+            + Create roadmap
+          </Link>
+        )}
       </header>
+
+      {/* User's Draft Roadmaps */}
+      {userDrafts.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-xs font-medium uppercase tracking-wider text-neutral-400">
+            Your Drafts
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {userDrafts.map(
+              (draft: {
+                _id: { toString(): string };
+                slug: string;
+                title: string;
+                domain: string;
+              }) => (
+                <li
+                  key={draft._id.toString()}
+                  className="flex items-center justify-between rounded-lg border border-amber-500/20 bg-neutral-900/50 px-4 py-3"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-neutral-100">
+                      {draft.title}
+                    </p>
+                    <p className="text-xs text-neutral-400">{draft.domain}</p>
+                  </div>
+                  <Link
+                    href={`/roadmaps/${draft.slug}/manage`}
+                    className="text-xs text-amber-300 hover:text-amber-200 transition"
+                  >
+                    Manage →
+                  </Link>
+                </li>
+              )
+            )}
+          </ul>
+        </section>
+      )}
 
       {/* Roadmap Cards */}
       <ul className="grid gap-4">

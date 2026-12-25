@@ -5,6 +5,10 @@ import dbConnect from "../../../../lib/db";
 import Roadmap, { type ResourceType } from "../../../../models/Roadmap";
 import Progress from "../../../../models/Progress";
 import { getAuthenticatedDbUser } from "../../../../lib/auth-guards";
+import {
+  canModerateRoadmap,
+  canViewRoadmap,
+} from "../../../../lib/permissions";
 
 import ProgressTimeline from "../../../../components/roadmap/ProgressTimeline.client";
 
@@ -25,21 +29,11 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
     notFound();
   }
 
-  // Draft/archived roadmaps are hidden from public visitors
-  const isDraftOrArchived =
-    roadmapDoc.status === "draft" || roadmapDoc.status === "archived";
-
-  if (isDraftOrArchived) {
-    const canViewUnpublished =
-      user &&
-      (user.role === "admin" ||
-        roadmapDoc.createdBy?.toString() === user.id ||
-        roadmapDoc.moderators?.some((m) => m.toString() === user.id));
-
-    if (!canViewUnpublished) {
-      notFound();
-    }
+  if (!canViewRoadmap(user, roadmapDoc)) {
+    notFound();
   }
+
+  const canModerate = canModerateRoadmap(user, roadmapDoc);
 
   const roadmap = JSON.parse(JSON.stringify(roadmapDoc));
 
@@ -115,14 +109,23 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
 
   return (
     <div className="space-y-12">
-      {/* Back */}
-      <div>
+      {/* Back & Manage */}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
         <Link
           href="/roadmaps"
           className="inline-flex items-center gap-2 text-sm text-neutral-400 hover:text-neutral-200 transition"
         >
           ← Back to Roadmaps
         </Link>
+
+        {canModerate && (
+          <Link
+            href={`/roadmaps/${roadmap.slug}/manage`}
+            className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-800 transition"
+          >
+            Manage roadmap
+          </Link>
+        )}
       </div>
 
       {/* Header */}
@@ -136,6 +139,12 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
             </span>
           )}
 
+          {roadmap.status === "archived" && (
+            <span className="rounded-full border border-neutral-700 bg-neutral-900 px-3 py-1 text-xs font-medium text-neutral-400">
+              Archived
+            </span>
+          )}
+
           {user && roadmapProgressPercent === 100 && totalResources > 0 && (
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
               Completed
@@ -143,10 +152,25 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-sm text-neutral-400">
+        {roadmap.description && (
+          <p className="text-sm text-neutral-400 max-w-2xl">
+            {roadmap.description}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-400">
           <span className="rounded-full border border-neutral-800 bg-neutral-900 px-3 py-1">
             {roadmap.domain}
           </span>
+          {Array.isArray(roadmap.tags) &&
+            roadmap.tags.map((tag: string) => (
+              <span
+                key={tag}
+                className="rounded-full border border-neutral-800/80 bg-neutral-950 px-2.5 py-0.5 text-xs text-neutral-400"
+              >
+                #{tag}
+              </span>
+            ))}
           <span className="text-neutral-500">{totalResources} resources</span>
         </div>
       </header>
