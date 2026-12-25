@@ -1,6 +1,7 @@
 import dbConnect from "../../../../../lib/db";
 import Roadmap from "../../../../../models/Roadmap";
 import { notFound } from "next/navigation";
+import { isValidObjectId } from "../../../../../lib/validation";
 import { updateRoadmap } from "../../../../../actions/admin-roadmaps";
 import { addStep, deleteStep, addResource, deleteResource } from "../../../../../actions/admin-roadmaps";
 import { moveStep } from "../../../../../actions/admin-roadmaps";
@@ -17,6 +18,9 @@ interface PageProps {
 
 export default async function EditRoadmapPage({ params }: PageProps) {
   const { id } = await params;
+  if (!isValidObjectId(id)) {
+    notFound();
+  }
 
   await dbConnect();
 
@@ -131,7 +135,18 @@ export default async function EditRoadmapPage({ params }: PageProps) {
 
        {/* Existing Steps */}
        <div className="space-y-4">
-         {roadmap.steps.map((step: any, index: number) => (
+         {roadmap.steps.map(
+           (step: {
+             _id: { toString(): string };
+             title: string;
+             description?: string;
+             resources: Array<{
+               _id: { toString(): string };
+               title: string;
+               url: string;
+               type: string;
+             }>;
+           }) => (
            <div
              key={step._id.toString()}
              className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 space-y-4"
@@ -225,7 +240,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
 
              {/* Resources */}
              <div className="space-y-3">
-               {step.resources.map((res: any) => (
+               {step.resources.map((res) => (
                  <div
                    key={res._id?.toString()}
                    className="flex items-center justify-between gap-4 text-sm"
