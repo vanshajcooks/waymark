@@ -3,6 +3,7 @@
 import crypto from "crypto";
 import mongoose from "mongoose";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import dbConnect from "../lib/db";
 import Roadmap, { type IRoadmapStep, type IResource } from "../models/Roadmap";
 import User from "../models/User";
@@ -163,6 +164,10 @@ export async function updateRoadmapMeta(formData: FormData) {
   revalidatePath(`/roadmaps/${oldSlug}`);
   revalidatePath(`/roadmaps/${oldSlug}/manage`);
   revalidateRoadmapPaths(roadmap.slug, roadmap._id.toString());
+
+  if (roadmap.slug !== oldSlug) {
+    redirect(`/roadmaps/${roadmap.slug}/manage`);
+  }
 }
 
 export async function setRoadmapStatus(formData: FormData) {

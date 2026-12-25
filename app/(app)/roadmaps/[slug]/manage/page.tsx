@@ -155,7 +155,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
       </header>
 
       {/* Metadata */}
-      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 space-y-4">
+      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 sm:p-6 space-y-4">
         <h2 className="text-sm font-medium text-neutral-200">
           Roadmap details
         </h2>
@@ -163,45 +163,78 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
         <form action={updateRoadmapMeta} className="grid gap-3 max-w-lg">
           <input type="hidden" name="roadmapId" value={roadmapId} />
 
-          <input
-            type="text"
-            name="title"
-            defaultValue={roadmapDoc.title}
-            required
-            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:outline-none focus:border-neutral-600"
-          />
+          <div className="space-y-1">
+            <label htmlFor="meta-title" className="text-xs text-neutral-400">
+              Title
+            </label>
+            <input
+              id="meta-title"
+              type="text"
+              name="title"
+              defaultValue={roadmapDoc.title}
+              required
+              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+            />
+          </div>
 
-          <input
-            type="text"
-            name="slug"
-            defaultValue={roadmapDoc.slug}
-            required
-            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:outline-none focus:border-neutral-600"
-          />
+          <div className="space-y-1">
+            <label htmlFor="meta-slug" className="text-xs text-neutral-400">
+              Slug
+            </label>
+            <input
+              id="meta-slug"
+              type="text"
+              name="slug"
+              defaultValue={roadmapDoc.slug}
+              required
+              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+            />
+          </div>
 
-          <input
-            type="text"
-            name="domain"
-            defaultValue={roadmapDoc.domain}
-            required
-            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:outline-none focus:border-neutral-600"
-          />
+          <div className="space-y-1">
+            <label htmlFor="meta-domain" className="text-xs text-neutral-400">
+              Category / Domain
+            </label>
+            <input
+              id="meta-domain"
+              type="text"
+              name="domain"
+              defaultValue={roadmapDoc.domain}
+              required
+              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+            />
+          </div>
 
-          <textarea
-            name="description"
-            defaultValue={roadmapDoc.description ?? ""}
-            rows={2}
-            placeholder="Description"
-            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:outline-none focus:border-neutral-600"
-          />
+          <div className="space-y-1">
+            <label
+              htmlFor="meta-description"
+              className="text-xs text-neutral-400"
+            >
+              Description
+            </label>
+            <textarea
+              id="meta-description"
+              name="description"
+              defaultValue={roadmapDoc.description ?? ""}
+              rows={2}
+              placeholder="Description"
+              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+            />
+          </div>
 
-          <input
-            type="text"
-            name="tags"
-            defaultValue={(roadmapDoc.tags ?? []).join(", ")}
-            placeholder="Tags (comma-separated)"
-            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:outline-none focus:border-neutral-600"
-          />
+          <div className="space-y-1">
+            <label htmlFor="meta-tags" className="text-xs text-neutral-400">
+              Tags (comma-separated)
+            </label>
+            <input
+              id="meta-tags"
+              type="text"
+              name="tags"
+              defaultValue={(roadmapDoc.tags ?? []).join(", ")}
+              placeholder="Tags (comma-separated)"
+              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+            />
+          </div>
 
           <button
             type="submit"
@@ -262,7 +295,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
             return (
               <div
                 key={step.id}
-                className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 space-y-5"
+                className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 sm:p-6 space-y-5"
               >
                 <div className="flex items-start justify-between gap-4">
                   <form action={updateRoadmapStep} className="space-y-2 flex-1">
@@ -284,7 +317,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                     />
                     <button
                       type="submit"
-                      className="text-xs text-neutral-300 hover:text-white transition"
+                      className="rounded border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-200 hover:bg-neutral-800 hover:text-white transition"
                     >
                       Save step
                     </button>
@@ -297,7 +330,11 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                         await moveRoadmapStep(roadmapId, step.id, "up");
                       }}
                     >
-                      <button className="text-neutral-400 hover:text-white">
+                      <button
+                        type="submit"
+                        aria-label="Move step up"
+                        className="rounded border border-neutral-800 px-2 py-0.5 text-neutral-400 hover:border-neutral-700 hover:text-white transition"
+                      >
                         ↑
                       </button>
                     </form>
@@ -307,7 +344,11 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                         await moveRoadmapStep(roadmapId, step.id, "down");
                       }}
                     >
-                      <button className="text-neutral-400 hover:text-white">
+                      <button
+                        type="submit"
+                        aria-label="Move step down"
+                        className="rounded border border-neutral-800 px-2 py-0.5 text-neutral-400 hover:border-neutral-700 hover:text-white transition"
+                      >
                         ↓
                       </button>
                     </form>
@@ -330,11 +371,11 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                   {activeResources.map((res) => (
                     <div
                       key={res.id}
-                      className="flex items-center justify-between gap-3 flex-wrap rounded border border-neutral-800/80 bg-neutral-950/60 p-3"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded border border-neutral-800/80 bg-neutral-950/60 p-3"
                     >
                       <form
                         action={updateRoadmapResource}
-                        className="flex flex-wrap items-center gap-2 flex-1"
+                        className="flex flex-wrap items-center gap-2 flex-1 min-w-0"
                       >
                         <input
                           type="hidden"
@@ -347,21 +388,24 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                         <input
                           type="text"
                           name="title"
+                          aria-label="Resource title"
                           defaultValue={res.title}
                           required
-                          className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1 text-xs text-neutral-100"
+                          className="w-full sm:w-auto rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100"
                         />
                         <input
                           type="url"
                           name="url"
+                          aria-label="Resource URL"
                           defaultValue={res.url}
                           required
-                          className="min-w-[200px] flex-1 rounded border border-neutral-800 bg-neutral-950 px-2 py-1 text-xs text-neutral-100"
+                          className="w-full sm:w-auto sm:min-w-[200px] sm:flex-1 rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100"
                         />
                         <select
                           name="type"
+                          aria-label="Resource type"
                           defaultValue={res.type}
-                          className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1 text-xs text-neutral-100"
+                          className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-100"
                         >
                           {RESOURCE_TYPES.map((t) => (
                             <option key={t} value={t}>
@@ -371,6 +415,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                         </select>
                         <select
                           name="isFree"
+                          aria-label="Resource cost"
                           defaultValue={
                             res.isFree === true
                               ? "true"
@@ -378,7 +423,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                                 ? "false"
                                 : ""
                           }
-                          className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1 text-xs text-neutral-100"
+                          className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-100"
                         >
                           <option value="">Cost: Unknown</option>
                           <option value="true">Free</option>
@@ -387,7 +432,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
 
                         <button
                           type="submit"
-                          className="text-xs text-neutral-300 hover:text-white"
+                          className="rounded border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-200 hover:bg-neutral-800 hover:text-white transition"
                         >
                           Save
                         </button>
@@ -405,7 +450,11 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                             );
                           }}
                         >
-                          <button className="text-neutral-400 hover:text-white">
+                          <button
+                            type="submit"
+                            aria-label="Move resource up"
+                            className="rounded border border-neutral-800 px-1.5 py-0.5 text-neutral-400 hover:border-neutral-700 hover:text-white transition"
+                          >
                             ↑
                           </button>
                         </form>
@@ -420,7 +469,11 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                             );
                           }}
                         >
-                          <button className="text-neutral-400 hover:text-white">
+                          <button
+                            type="submit"
+                            aria-label="Move resource down"
+                            className="rounded border border-neutral-800 px-1.5 py-0.5 text-neutral-400 hover:border-neutral-700 hover:text-white transition"
+                          >
                             ↓
                           </button>
                         </form>
@@ -456,14 +509,14 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                       name="title"
                       placeholder="Resource title"
                       required
-                      className="rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100"
+                      className="w-full sm:w-auto rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100"
                     />
                     <input
                       type="url"
                       name="url"
                       placeholder="https://..."
                       required
-                      className="min-w-[200px] flex-1 rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100"
+                      className="w-full sm:w-auto sm:min-w-[200px] sm:flex-1 rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100"
                     />
                     <select
                       name="type"
