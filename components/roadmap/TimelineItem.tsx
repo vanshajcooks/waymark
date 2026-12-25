@@ -1,12 +1,14 @@
 "use client";
 
 import { isSafeHttpUrl } from "../../lib/validation";
+import type { ResourceType } from "../../lib/constants";
 
 interface Resource {
   id: string;
   title: string;
   url: string;
-  type: "article" | "video" | "tool";
+  type: ResourceType;
+  isFree?: boolean;
 }
 
 interface Step {
@@ -20,6 +22,7 @@ interface TimelineItemProps {
   index: number;
   step: Step;
   completedResources: string[];
+  canTrackProgress?: boolean;
   onToggleResource: (resourceId: string) => void;
 }
 
@@ -27,6 +30,7 @@ export default function TimelineItem({
   index,
   step,
   completedResources,
+  canTrackProgress = false,
   onToggleResource,
 }: TimelineItemProps) {
   const totalResources = step.resources.length;
@@ -35,7 +39,8 @@ export default function TimelineItem({
     completedResources.includes(res.id)
   ).length;
 
-  const isCompleted = totalResources > 0 && completedCount === totalResources;
+  const isCompleted =
+    canTrackProgress && totalResources > 0 && completedCount === totalResources;
 
   return (
     <div
@@ -56,7 +61,7 @@ export default function TimelineItem({
             <p className="text-sm text-neutral-400">{step.description}</p>
           )}
 
-          {totalResources > 0 && (
+          {canTrackProgress && totalResources > 0 && (
             <p className="text-xs text-neutral-500">
               {completedCount} / {totalResources} resources completed
             </p>
@@ -86,28 +91,42 @@ export default function TimelineItem({
                   bg-neutral-950/60 p-4 ui-transition hover:bg-neutral-900/70
                 "
               >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => onToggleResource(res.id)}
-                  className="
-    mt-1 h-4 w-4
-    rounded border border-neutral-700
-    bg-neutral-900 text-neutral-200
-    accent-neutral-200
-    transition
-    hover:scale-105
-    focus:outline-none
-    focus:ring-2 focus:ring-neutral-700
-    disabled:opacity-50
-  "
-                />
+                {canTrackProgress && (
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => onToggleResource(res.id)}
+                    className="
+                      mt-1 h-4 w-4
+                      rounded border border-neutral-700
+                      bg-neutral-900 text-neutral-200
+                      accent-neutral-200
+                      transition
+                      hover:scale-105
+                      focus:outline-none
+                      focus:ring-2 focus:ring-neutral-700
+                      disabled:opacity-50
+                    "
+                  />
+                )}
 
                 <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-[10px] uppercase tracking-wide text-neutral-500">
                       {res.type}
                     </span>
+
+                    {res.isFree === true && (
+                      <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-400">
+                        Free
+                      </span>
+                    )}
+
+                    {res.isFree === false && (
+                      <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-400">
+                        Paid
+                      </span>
+                    )}
 
                     {isSafeHttpUrl(res.url) ? (
                       <a

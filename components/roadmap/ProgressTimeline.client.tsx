@@ -6,12 +6,14 @@ import AnimatedTimeline from "./AnimatedTimeline";
 import Timeline from "./Timeline";
 import TimelineItem from "./TimelineItem";
 import { toggleResourceCompletion } from "../../actions/progress";
+import type { ResourceType } from "../../lib/constants";
 
 interface Resource {
   id: string;
   title: string;
   url: string;
-  type: "article" | "video" | "tool";
+  type: ResourceType;
+  isFree?: boolean;
 }
 
 interface Step {
@@ -25,12 +27,14 @@ interface ProgressTimelineProps {
   roadmapId: string;
   steps: Step[];
   completedResources: string[];
+  canTrackProgress?: boolean;
 }
 
 export default function ProgressTimeline({
   roadmapId,
   steps,
   completedResources,
+  canTrackProgress = false,
 }: ProgressTimelineProps) {
   const [optimisticCompletedResources, toggleOptimisticResource] =
     useOptimistic(completedResources, (state: string[], resourceId: string) =>
@@ -40,15 +44,14 @@ export default function ProgressTimeline({
     );
 
   async function onToggleResource(resourceId: string) {
-    // 1️⃣ Optimistic update
+    if (!canTrackProgress) return;
+
     startTransition(() => {
       toggleOptimisticResource(resourceId);
     });
 
-    // 2️⃣ Server request
     const result = await toggleResourceCompletion(roadmapId, resourceId);
 
-    // 3️⃣ Rollback if failed
     if (!result?.ok) {
       startTransition(() => {
         toggleOptimisticResource(resourceId);
@@ -65,6 +68,7 @@ export default function ProgressTimeline({
             step={step}
             index={index + 1}
             completedResources={optimisticCompletedResources}
+            canTrackProgress={canTrackProgress}
             onToggleResource={onToggleResource}
           />
         ))}

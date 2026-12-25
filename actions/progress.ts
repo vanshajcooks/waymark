@@ -1,19 +1,19 @@
 "use server";
 
-import { auth } from "../auth";
 import dbConnect from "../lib/db";
 import Progress from "../models/Progress";
 import Roadmap from "../models/Roadmap";
 import { revalidatePath } from "next/cache";
-import { isValidObjectId, toggleProgressSchema } from "../lib/validation";
+import { getAuthenticatedDbUser } from "../lib/auth-guards";
+import { toggleProgressSchema } from "../lib/validation";
 
 export async function toggleResourceCompletion(
   roadmapId: string,
   resourceId: string
 ) {
   try {
-    const session = await auth();
-    if (!session?.user?.id || !isValidObjectId(session.user.id)) {
+    const user = await getAuthenticatedDbUser();
+    if (!user) {
       return { ok: false, error: "Unauthorized" };
     }
 
@@ -25,7 +25,7 @@ export async function toggleResourceCompletion(
     await dbConnect();
 
     const roadmap = await Roadmap.findById(parsed.data.roadmapId)
-      .select("slug steps.resources._id")
+      .select("slug steps.resources._id steps.resources.id")
       .lean();
 
     if (!roadmap) {
@@ -34,10 +34,14 @@ export async function toggleResourceCompletion(
 
     const resourceExists = Array.isArray(roadmap.steps)
       ? roadmap.steps.some(
-          (step: { resources?: Array<{ _id?: { toString(): string } }> }) =>
+          (step: {
+            resources?: Array<{ _id?: { toString(): string }; id?: string }>;
+          }) =>
             Array.isArray(step.resources) &&
             step.resources.some(
-              (res) => res._id?.toString() === parsed.data.resourceId
+              (res) =>
+                res.id === parsed.data.resourceId ||
+                res._id?.toString() === parsed.data.resourceId
             )
         )
       : false;
@@ -47,13 +51,13 @@ export async function toggleResourceCompletion(
     }
 
     let progress = await Progress.findOne({
-      userId: session.user.id,
+      userId: user.id,
       roadmapId: parsed.data.roadmapId,
     });
 
     if (!progress) {
       progress = await Progress.create({
-        userId: session.user.id,
+        userId: user.id,
         roadmapId: parsed.data.roadmapId,
         completedResources: [],
       });

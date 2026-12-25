@@ -1,10 +1,10 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 
 import dbConnect from "../../../../lib/db";
-import Roadmap from "../../../../models/Roadmap";
+import Roadmap, { type ResourceType } from "../../../../models/Roadmap";
 import Progress from "../../../../models/Progress";
-import { auth } from "../../../../auth";
+import { getAuthenticatedDbUser } from "../../../../lib/auth-guards";
 
 import ProgressTimeline from "../../../../components/roadmap/ProgressTimeline.client";
 
@@ -15,36 +15,45 @@ interface RoadmapPageProps {
 }
 
 export default async function RoadmapPage({ params }: RoadmapPageProps) {
-  // 🔐 Auth check
-  const session = await auth();
-  if (!session) {
-    redirect("/login");
-  }
-
-  const userId = session.user.id;
+  const user = await getAuthenticatedDbUser();
   const { slug } = await params;
 
   await dbConnect();
 
-  // 📘 Fetch roadmap
   const roadmapDoc = await Roadmap.findOne({ slug });
   if (!roadmapDoc) {
     notFound();
   }
 
-  // Convert to plain object
+  // Draft/archived roadmaps are hidden from public visitors
+  const isDraftOrArchived =
+    roadmapDoc.status === "draft" || roadmapDoc.status === "archived";
+
+  if (isDraftOrArchived) {
+    const canViewUnpublished =
+      user &&
+      (user.role === "admin" ||
+        roadmapDoc.createdBy?.toString() === user.id ||
+        roadmapDoc.moderators?.some((m) => m.toString() === user.id));
+
+    if (!canViewUnpublished) {
+      notFound();
+    }
+  }
+
   const roadmap = JSON.parse(JSON.stringify(roadmapDoc));
 
-  // 📊 Fetch progress
-  const progress = await Progress.findOne({
-    userId,
-    roadmapId: roadmap._id,
-  }).lean();
+  let completedResources: string[] = [];
+  if (user) {
+    const progress = await Progress.findOne({
+      userId: user.id,
+      roadmapId: roadmap._id,
+    }).lean();
 
-  const completedResources: string[] =
-    progress?.completedResources?.map((id: string) => id.toString()) || [];
+    completedResources =
+      progress?.completedResources?.map((id: string) => id.toString()) || [];
+  }
 
-  // 🧼 Prepare safe steps for client components
   const safeSteps: Array<{
     id: string;
     title: string;
@@ -53,48 +62,57 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
       id: string;
       title: string;
       url: string;
-      type: "article" | "video" | "tool";
+      type: ResourceType;
+      isFree?: boolean;
     }>;
-  }> = roadmap.steps.map(
-    (step: {
-      _id: string;
-      title: string;
-      description?: string;
-      resources?: Array<{
-        _id?: string;
+  }> = (roadmap.steps ?? [])
+    .filter((step: { archivedAt?: string | null }) => !step.archivedAt)
+    .map(
+      (step: {
+        _id: string;
+        id?: string;
         title: string;
-        url: string;
-        type: "article" | "video" | "tool";
-      }>;
-    }) => ({
-      id: step._id.toString(),
-      title: step.title,
-      description: step.description,
-      resources: Array.isArray(step.resources)
-        ? step.resources.map((res) => ({
-            id: res._id?.toString() ?? "",
-            title: res.title,
-            url: res.url,
-            type: res.type,
-          }))
-        : [],
-    })
-  );
+        description?: string;
+        resources?: Array<{
+          _id?: string;
+          id?: string;
+          title: string;
+          url: string;
+          type: ResourceType;
+          isFree?: boolean;
+          archivedAt?: string | null;
+        }>;
+      }) => ({
+        id: step.id ?? step._id.toString(),
+        title: step.title,
+        description: step.description,
+        resources: Array.isArray(step.resources)
+          ? step.resources
+              .filter((res) => !res.archivedAt)
+              .map((res) => ({
+                id: res.id ?? res._id?.toString() ?? "",
+                title: res.title,
+                url: res.url,
+                type: res.type,
+                isFree: typeof res.isFree === "boolean" ? res.isFree : undefined,
+              }))
+          : [],
+      })
+    );
 
-  // 📈 Resource-based roadmap progress (single source of truth)
-  const totalResources = safeSteps.reduce(
-    (acc: number, step) => acc + step.resources.length,
-    0
+  const activeResourceIds = new Set(
+    safeSteps.flatMap((s) => s.resources.map((r) => r.id))
   );
-
-  const completedResourcesCount = completedResources.length;
+  const totalResources = activeResourceIds.size;
+  const completedResourcesCount = completedResources.filter((id) =>
+    activeResourceIds.has(id)
+  ).length;
 
   const roadmapProgressPercent =
     totalResources === 0
       ? 0
       : Math.round((completedResourcesCount / totalResources) * 100);
 
-  // 🧱 UI
   return (
     <div className="space-y-12">
       {/* Back */}
@@ -112,7 +130,13 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
         <div className="flex items-center gap-3 flex-wrap">
           <h1 className="h1 text-neutral-100">{roadmap.title}</h1>
 
-          {roadmapProgressPercent === 100 && (
+          {roadmap.status === "draft" && (
+            <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-400">
+              Draft
+            </span>
+          )}
+
+          {user && roadmapProgressPercent === 100 && totalResources > 0 && (
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
               Completed
             </span>
@@ -128,19 +152,38 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
       </header>
 
       {/* Overall Progress */}
-      <section className="space-y-2 max-w-xl">
-        <div className="flex justify-between text-sm text-neutral-400">
-          <span>Overall Progress</span>
-          <span>{roadmapProgressPercent}%</span>
-        </div>
+      {user ? (
+        <section className="space-y-2 max-w-xl">
+          <div className="flex justify-between text-sm text-neutral-400">
+            <span>Overall Progress</span>
+            <span>{roadmapProgressPercent}%</span>
+          </div>
 
-        <div className="h-2 w-full rounded-full bg-neutral-800 overflow-hidden">
-          <div
-            className="h-full rounded-full bg-neutral-200 transition-all duration-300"
-            style={{ width: `${roadmapProgressPercent}%` }}
-          />
+          <div className="h-2 w-full rounded-full bg-neutral-800 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-neutral-200 transition-all duration-300"
+              style={{ width: `${roadmapProgressPercent}%` }}
+            />
+          </div>
+        </section>
+      ) : (
+        <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 px-4 py-3 text-sm text-neutral-400 max-w-xl">
+          <Link
+            href="/login"
+            className="font-medium text-neutral-200 underline underline-offset-4 hover:text-white"
+          >
+            Sign in
+          </Link>{" "}
+          or{" "}
+          <Link
+            href="/register"
+            className="font-medium text-neutral-200 underline underline-offset-4 hover:text-white"
+          >
+            create an account
+          </Link>{" "}
+          to track your progress on this roadmap.
         </div>
-      </section>
+      )}
 
       {/* Divider */}
       <div className="h-px bg-neutral-800" />
@@ -154,6 +197,7 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
             roadmapId={roadmap._id.toString()}
             steps={safeSteps}
             completedResources={completedResources}
+            canTrackProgress={Boolean(user)}
           />
         </div>
       </section>
