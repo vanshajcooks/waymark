@@ -109,17 +109,17 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
   const currentStatus = roadmapDoc.status ?? "published";
 
   return (
-    <div className="space-y-10">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <Link
           href={`/roadmaps/${roadmapDoc.slug}`}
-          className="text-sm text-neutral-400 hover:text-neutral-200 transition"
+          className="font-mono-tech text-xs font-semibold text-[var(--wm-cobalt-soft-ink)] hover:underline"
         >
           ← View roadmap
         </Link>
 
-        <div className="flex items-center gap-2">
-          <span className="rounded-full border border-neutral-700 bg-neutral-900 px-3 py-1 text-xs capitalize text-neutral-300">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="wm-badge-cobalt font-mono-tech px-2.5 py-1 text-[10px] font-bold uppercase">
             Status: {currentStatus}
           </span>
 
@@ -129,7 +129,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
               <input type="hidden" name="status" value="published" />
               <button
                 type="submit"
-                className="rounded bg-emerald-500/20 border border-emerald-500/40 px-3 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/30 transition"
+                className="wm-btn-primary font-mono-tech px-3 py-1 text-[10px] font-bold uppercase"
               >
                 Publish
               </button>
@@ -142,7 +142,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
               <input type="hidden" name="status" value="draft" />
               <button
                 type="submit"
-                className="rounded border border-neutral-700 bg-neutral-900 px-3 py-1 text-xs text-neutral-300 hover:bg-neutral-800 transition"
+                className="wm-btn-chrome font-mono-tech px-3 py-1 text-[10px] font-bold uppercase"
               >
                 Move to Draft
               </button>
@@ -155,7 +155,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
               <input type="hidden" name="status" value="archived" />
               <button
                 type="submit"
-                className="rounded border border-neutral-800 bg-neutral-950 px-3 py-1 text-xs text-neutral-400 hover:text-red-400 transition"
+                className="wm-btn-chrome font-mono-tech px-3 py-1 text-[10px] font-bold uppercase text-[var(--wm-danger-ink)]"
               >
                 Archive
               </button>
@@ -164,27 +164,30 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
         </div>
       </div>
 
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-neutral-100">
-          Manage: {roadmapDoc.title}
-        </h1>
-        <p className="text-sm text-neutral-400">
-          Edit details, steps, and resources. Steps and resources are archived
-          rather than deleted so learner progress is kept.
-        </p>
+      <header className="wm-halftone border border-[var(--wm-border-soft)] p-4">
+        <div className="bg-[var(--wm-surface)] border border-[var(--wm-border-soft)] p-3 space-y-1">
+          <h1 className="h2">Manage: {roadmapDoc.title}</h1>
+          <p className="text-xs text-[var(--wm-ink-muted)]">
+            Edit details, steps, and resources. Steps and resources are archived
+            rather than deleted so learner progress is kept.
+          </p>
+        </div>
       </header>
 
       {/* Metadata */}
-      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 sm:p-6 space-y-4">
-        <h2 className="text-sm font-medium text-neutral-200">
-          Roadmap details
-        </h2>
+      <section className="wm-window-white">
+        <div className="wm-window-bar font-mono-tech px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
+          ↙ Roadmap Details
+        </div>
 
-        <form action={updateRoadmapMeta} className="grid gap-3 max-w-lg">
+        <form action={updateRoadmapMeta} className="p-4 sm:p-5 grid gap-3 max-w-lg">
           <input type="hidden" name="roadmapId" value={roadmapId} />
 
           <div className="space-y-1">
-            <label htmlFor="meta-title" className="text-xs text-neutral-400">
+            <label
+              htmlFor="meta-title"
+              className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]"
+            >
               Title
             </label>
             <input
@@ -193,12 +196,15 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
               name="title"
               defaultValue={roadmapDoc.title}
               required
-              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+              className="wm-input w-full px-3 py-1.5 text-sm"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="meta-slug" className="text-xs text-neutral-400">
+            <label
+              htmlFor="meta-slug"
+              className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]"
+            >
               Slug
             </label>
             <input
@@ -207,12 +213,15 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
               name="slug"
               defaultValue={roadmapDoc.slug}
               required
-              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+              className="wm-input w-full px-3 py-1.5 text-sm"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="meta-domain" className="text-xs text-neutral-400">
+            <label
+              htmlFor="meta-domain"
+              className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]"
+            >
               Category / Domain
             </label>
             <input
@@ -221,14 +230,14 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
               name="domain"
               defaultValue={roadmapDoc.domain}
               required
-              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+              className="wm-input w-full px-3 py-1.5 text-sm"
             />
           </div>
 
           <div className="space-y-1">
             <label
               htmlFor="meta-description"
-              className="text-xs text-neutral-400"
+              className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]"
             >
               Description
             </label>
@@ -238,12 +247,15 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
               defaultValue={roadmapDoc.description ?? ""}
               rows={2}
               placeholder="Description"
-              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+              className="wm-input w-full px-3 py-1.5 text-sm"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="meta-tags" className="text-xs text-neutral-400">
+            <label
+              htmlFor="meta-tags"
+              className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]"
+            >
               Tags (comma-separated)
             </label>
             <input
@@ -252,13 +264,13 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
               name="tags"
               defaultValue={(roadmapDoc.tags ?? []).join(", ")}
               placeholder="Tags (comma-separated)"
-              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+              className="wm-input w-full px-3 py-1.5 text-sm"
             />
           </div>
 
           <button
             type="submit"
-            className="mt-1 w-fit rounded bg-neutral-100 px-4 py-2 text-xs font-medium text-neutral-900 hover:bg-white transition"
+            className="wm-btn-primary font-mono-tech mt-1 w-fit px-4 py-1.5 text-[11px] font-bold uppercase"
           >
             Save details
           </button>
@@ -274,20 +286,20 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
       />
 
       {/* Moderator Flag Queue */}
-      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 sm:p-6 space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-sm font-medium text-neutral-200">
-            Flagged resources queue ({openFlags.length})
+      <section className="wm-dashed-box p-4 sm:p-5 space-y-3">
+        <div className="space-y-0.5 border-b border-dashed border-[var(--wm-border-soft)] pb-2">
+          <h2 className="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[var(--wm-ink)]">
+            :: Flagged Resources Queue ({openFlags.length})
           </h2>
-          <p className="text-xs text-neutral-400">
+          <p className="text-xs text-[var(--wm-ink-muted)]">
             Broken or outdated resource flags reported by learners.
           </p>
         </div>
 
         {openFlags.length === 0 ? (
-          <p className="text-xs text-neutral-500">No open flags.</p>
+          <p className="text-xs text-[var(--wm-ink-muted)]">No open flags.</p>
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-2.5">
             {openFlags.map((flag) => {
               const step = allSteps.find((s) => s.id === flag.stepId);
               const res = step?.resources.find((r) => r.id === flag.resourceId);
@@ -296,23 +308,21 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
               return (
                 <li
                   key={flag._id.toString()}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded border border-neutral-800 bg-neutral-950 p-3 text-xs"
+                  className="wm-badge-amber flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 text-xs"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] uppercase text-amber-300">
+                      <span className="wm-badge-amber font-mono-tech px-1.5 py-0.5 text-[9px] font-bold uppercase">
                         {flag.reason.replace("_", " ")}
                       </span>
-                      <span className="font-medium text-neutral-100">
+                      <span className="font-bold text-[var(--wm-ink)]">
                         {res?.title ?? flag.resourceId}
                       </span>
                     </div>
                     {flag.note && (
-                      <p className="text-neutral-300 break-words">
-                        {flag.note}
-                      </p>
+                      <p className="text-[var(--wm-ink)] break-words">{flag.note}</p>
                     )}
-                    <p className="text-neutral-500">
+                    <p className="font-mono-tech text-[10px] text-[var(--wm-ink-muted)]">
                       Flagged by @{reporter} in step &quot;
                       {step?.title ?? flag.stepId}&quot;
                     </p>
@@ -328,7 +338,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                       <input type="hidden" name="resolution" value="resolved" />
                       <button
                         type="submit"
-                        className="rounded border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs text-emerald-300 hover:bg-emerald-500/25 transition"
+                        className="wm-btn-primary font-mono-tech px-2.5 py-1 text-[10px] font-bold uppercase"
                       >
                         Resolve
                       </button>
@@ -346,7 +356,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                       />
                       <button
                         type="submit"
-                        className="rounded border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-300 hover:text-white transition"
+                        className="wm-btn-chrome font-mono-tech px-2.5 py-1 text-[10px] font-bold uppercase"
                       >
                         Dismiss
                       </button>
@@ -360,230 +370,142 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
       </section>
 
       {/* Steps */}
-      <section className="space-y-6">
-        <h2 className="text-sm font-medium text-neutral-200">
-          Steps ({activeSteps.length})
+      <section className="wm-dashed-box p-4 sm:p-5 space-y-5">
+        <h2 className="font-mono-tech border-b border-dashed border-[var(--wm-border-soft)] pb-2 text-[11px] font-bold uppercase tracking-widest text-[var(--wm-ink)]">
+          :: Steps ({activeSteps.length})
         </h2>
 
         <form
           action={addRoadmapStep}
-          className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 grid gap-3 max-w-lg"
+          className="border border-[var(--wm-border-soft)] bg-[var(--wm-surface-alt)] p-4 grid gap-3 max-w-lg"
         >
           <input type="hidden" name="roadmapId" value={roadmapId} />
           <input
             type="text"
             name="title"
+            aria-label="New step title"
             placeholder="New step title"
             required
-            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+            className="wm-input px-3 py-1.5 text-sm"
           />
           <textarea
             name="description"
+            aria-label="New step description"
             placeholder="Short description (optional)"
             rows={2}
-            className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+            className="wm-input px-3 py-1.5 text-sm"
           />
           <button
             type="submit"
-            className="w-fit rounded bg-neutral-100 px-4 py-2 text-xs font-medium text-neutral-900 hover:bg-white transition"
+            className="wm-btn-primary font-mono-tech w-fit px-4 py-1.5 text-[11px] font-bold uppercase"
           >
-            Add step
+            + Add step
           </button>
         </form>
 
-        <div className="space-y-5">
-          {activeSteps.map((step) => {
+        <div className="space-y-4">
+          {activeSteps.map((step, idx) => {
             const activeResources = step.resources.filter((r) => !r.archivedAt);
             const archivedResources = step.resources.filter((r) =>
               Boolean(r.archivedAt)
             );
 
             return (
-              <div
-                key={step.id}
-                className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 sm:p-6 space-y-5"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <form action={updateRoadmapStep} className="space-y-2 flex-1">
-                    <input type="hidden" name="roadmapId" value={roadmapId} />
-                    <input type="hidden" name="stepId" value={step.id} />
-
-                    <input
-                      type="text"
-                      name="title"
-                      defaultValue={step.title}
-                      required
-                      className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:outline-none focus:border-neutral-600"
-                    />
-                    <textarea
-                      name="description"
-                      defaultValue={step.description}
-                      rows={2}
-                      className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:outline-none focus:border-neutral-600"
-                    />
-                    <button
-                      type="submit"
-                      className="rounded border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-200 hover:bg-neutral-800 hover:text-white transition"
-                    >
-                      Save step
-                    </button>
-                  </form>
-
-                  <div className="flex flex-col items-end gap-2 text-xs">
-                    <form
-                      action={async () => {
-                        "use server";
-                        await moveRoadmapStep(roadmapId, step.id, "up");
-                      }}
-                    >
-                      <button
-                        type="submit"
-                        aria-label="Move step up"
-                        className="rounded border border-neutral-800 px-2 py-0.5 text-neutral-400 hover:border-neutral-700 hover:text-white transition"
-                      >
-                        ↑
-                      </button>
-                    </form>
-                    <form
-                      action={async () => {
-                        "use server";
-                        await moveRoadmapStep(roadmapId, step.id, "down");
-                      }}
-                    >
-                      <button
-                        type="submit"
-                        aria-label="Move step down"
-                        className="rounded border border-neutral-800 px-2 py-0.5 text-neutral-400 hover:border-neutral-700 hover:text-white transition"
-                      >
-                        ↓
-                      </button>
-                    </form>
-                    <form action={archiveRoadmapStep}>
-                      <input type="hidden" name="roadmapId" value={roadmapId} />
-                      <input type="hidden" name="stepId" value={step.id} />
-                      <button className="text-neutral-500 hover:text-amber-400 transition">
-                        Archive
-                      </button>
-                    </form>
-                  </div>
+              <div key={step.id} className="wm-window-white">
+                <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
+                  <span>
+                    {String(idx + 1).padStart(2, "0")}. {step.title}
+                  </span>
+                  <span>{activeResources.length} RES</span>
                 </div>
 
-                {/* Active Resources */}
-                <div className="space-y-3 border-t border-neutral-800 pt-4">
-                  <h3 className="text-xs font-medium text-neutral-400">
-                    Resources ({activeResources.length})
-                  </h3>
+                <div className="p-4 space-y-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <form action={updateRoadmapStep} className="space-y-2 flex-1">
+                      <input type="hidden" name="roadmapId" value={roadmapId} />
+                      <input type="hidden" name="stepId" value={step.id} />
 
-                  {activeResources.map((res) => (
-                    <div
-                      key={res.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded border border-neutral-800/80 bg-neutral-950/60 p-3"
-                    >
-                      <form
-                        action={updateRoadmapResource}
-                        className="flex flex-wrap items-center gap-2 flex-1 min-w-0"
+                      <input
+                        type="text"
+                        name="title"
+                        aria-label="Step title"
+                        defaultValue={step.title}
+                        required
+                        className="wm-input w-full px-3 py-1.5 text-sm font-medium"
+                      />
+                      <textarea
+                        name="description"
+                        aria-label="Step description"
+                        defaultValue={step.description}
+                        rows={2}
+                        className="wm-input w-full px-3 py-1.5 text-sm"
+                      />
+                      <button
+                        type="submit"
+                        className="wm-btn-chrome font-mono-tech px-3 py-1 text-[10px] font-bold uppercase"
                       >
+                        Save step
+                      </button>
+                    </form>
+
+                    <div className="flex flex-col items-end gap-1.5 text-xs">
+                      <form
+                        action={async () => {
+                          "use server";
+                          await moveRoadmapStep(roadmapId, step.id, "up");
+                        }}
+                      >
+                        <button
+                          type="submit"
+                          aria-label="Move step up"
+                          className="wm-btn-chrome px-2 py-0.5 text-xs"
+                        >
+                          ↑
+                        </button>
+                      </form>
+                      <form
+                        action={async () => {
+                          "use server";
+                          await moveRoadmapStep(roadmapId, step.id, "down");
+                        }}
+                      >
+                        <button
+                          type="submit"
+                          aria-label="Move step down"
+                          className="wm-btn-chrome px-2 py-0.5 text-xs"
+                        >
+                          ↓
+                        </button>
+                      </form>
+                      <form action={archiveRoadmapStep}>
                         <input
                           type="hidden"
                           name="roadmapId"
                           value={roadmapId}
                         />
                         <input type="hidden" name="stepId" value={step.id} />
-                        <input type="hidden" name="resourceId" value={res.id} />
-
-                        <input
-                          type="text"
-                          name="title"
-                          aria-label="Resource title"
-                          defaultValue={res.title}
-                          required
-                          className="w-full sm:w-auto rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100"
-                        />
-                        <input
-                          type="url"
-                          name="url"
-                          aria-label="Resource URL"
-                          defaultValue={res.url}
-                          required
-                          className="w-full sm:w-auto sm:min-w-[200px] sm:flex-1 rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100"
-                        />
-                        <select
-                          name="type"
-                          aria-label="Resource type"
-                          defaultValue={res.type}
-                          className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-100"
-                        >
-                          {RESOURCE_TYPES.map((t) => (
-                            <option key={t} value={t}>
-                              {t}
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          name="isFree"
-                          aria-label="Resource cost"
-                          defaultValue={
-                            res.isFree === true
-                              ? "true"
-                              : res.isFree === false
-                                ? "false"
-                                : ""
-                          }
-                          className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-100"
-                        >
-                          <option value="">Cost: Unknown</option>
-                          <option value="true">Free</option>
-                          <option value="false">Paid</option>
-                        </select>
-
-                        <button
-                          type="submit"
-                          className="rounded border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-200 hover:bg-neutral-800 hover:text-white transition"
-                        >
-                          Save
+                        <button className="font-mono-tech text-[10px] font-semibold text-[var(--wm-amber-ink)] hover:underline">
+                          Archive
                         </button>
                       </form>
+                    </div>
+                  </div>
 
-                      <div className="flex items-center gap-2 text-xs">
+                  {/* Active Resources */}
+                  <div className="space-y-2.5 border-t border-dashed border-[var(--wm-border-soft)] pt-3">
+                    <h3 className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]">
+                      Resources ({activeResources.length})
+                    </h3>
+
+                    {activeResources.map((res) => (
+                      <div
+                        key={res.id}
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border border-[var(--wm-border-soft)] bg-[var(--wm-surface-alt)] p-2.5"
+                      >
                         <form
-                          action={async () => {
-                            "use server";
-                            await moveRoadmapResource(
-                              roadmapId,
-                              step.id,
-                              res.id,
-                              "up"
-                            );
-                          }}
+                          action={updateRoadmapResource}
+                          className="flex flex-wrap items-center gap-2 flex-1 min-w-0"
                         >
-                          <button
-                            type="submit"
-                            aria-label="Move resource up"
-                            className="rounded border border-neutral-800 px-1.5 py-0.5 text-neutral-400 hover:border-neutral-700 hover:text-white transition"
-                          >
-                            ↑
-                          </button>
-                        </form>
-                        <form
-                          action={async () => {
-                            "use server";
-                            await moveRoadmapResource(
-                              roadmapId,
-                              step.id,
-                              res.id,
-                              "down"
-                            );
-                          }}
-                        >
-                          <button
-                            type="submit"
-                            aria-label="Move resource down"
-                            className="rounded border border-neutral-800 px-1.5 py-0.5 text-neutral-400 hover:border-neutral-700 hover:text-white transition"
-                          >
-                            ↓
-                          </button>
-                        </form>
-                        <form action={archiveRoadmapResource}>
                           <input
                             type="hidden"
                             name="roadmapId"
@@ -595,101 +517,215 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                             name="resourceId"
                             value={res.id}
                           />
-                          <button className="text-neutral-500 hover:text-amber-400">
-                            Archive
+
+                          <input
+                            type="text"
+                            name="title"
+                            aria-label="Resource title"
+                            defaultValue={res.title}
+                            required
+                            className="wm-input w-full sm:w-auto px-2.5 py-1 text-xs"
+                          />
+                          <input
+                            type="url"
+                            name="url"
+                            aria-label="Resource URL"
+                            defaultValue={res.url}
+                            required
+                            className="wm-input w-full sm:w-auto sm:min-w-[200px] sm:flex-1 px-2.5 py-1 text-xs"
+                          />
+                          <select
+                            name="type"
+                            aria-label="Resource type"
+                            defaultValue={res.type}
+                            className="wm-input px-2 py-1 text-xs"
+                          >
+                            {RESOURCE_TYPES.map((t) => (
+                              <option key={t} value={t}>
+                                {t}
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            name="isFree"
+                            aria-label="Resource cost"
+                            defaultValue={
+                              res.isFree === true
+                                ? "true"
+                                : res.isFree === false
+                                  ? "false"
+                                  : ""
+                            }
+                            className="wm-input px-2 py-1 text-xs"
+                          >
+                            <option value="">Cost: Unknown</option>
+                            <option value="true">Free</option>
+                            <option value="false">Paid</option>
+                          </select>
+
+                          <button
+                            type="submit"
+                            className="wm-btn-chrome font-mono-tech px-2.5 py-1 text-[10px] font-bold uppercase"
+                          >
+                            Save
                           </button>
                         </form>
-                      </div>
-                    </div>
-                  ))}
 
-                  {/* Add Resource */}
-                  <form
-                    action={addRoadmapResource}
-                    className="flex flex-wrap items-center gap-2 pt-2"
-                  >
-                    <input type="hidden" name="roadmapId" value={roadmapId} />
-                    <input type="hidden" name="stepId" value={step.id} />
-                    <input
-                      type="text"
-                      name="title"
-                      placeholder="Resource title"
-                      required
-                      className="w-full sm:w-auto rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100"
-                    />
-                    <input
-                      type="url"
-                      name="url"
-                      placeholder="https://..."
-                      required
-                      className="w-full sm:w-auto sm:min-w-[200px] sm:flex-1 rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100"
-                    />
-                    <select
-                      name="type"
-                      defaultValue="article"
-                      className="rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100"
-                    >
-                      {RESOURCE_TYPES.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      name="isFree"
-                      defaultValue=""
-                      className="rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-100"
-                    >
-                      <option value="">Cost: Unknown</option>
-                      <option value="true">Free</option>
-                      <option value="false">Paid</option>
-                    </select>
-                    <button
-                      type="submit"
-                      className="rounded bg-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-900 hover:bg-white transition"
-                    >
-                      Add resource
-                    </button>
-                  </form>
-
-                  {/* Archived Resources */}
-                  {archivedResources.length > 0 && (
-                    <details className="pt-2 text-xs text-neutral-500">
-                      <summary className="cursor-pointer hover:text-neutral-300">
-                        Archived resources ({archivedResources.length})
-                      </summary>
-                      <ul className="mt-2 space-y-1.5">
-                        {archivedResources.map((res) => (
-                          <li
-                            key={res.id}
-                            className="flex items-center justify-between rounded border border-neutral-800/60 bg-neutral-950/40 px-3 py-1.5"
+                        <div className="flex items-center gap-1.5 text-xs">
+                          <form
+                            action={async () => {
+                              "use server";
+                              await moveRoadmapResource(
+                                roadmapId,
+                                step.id,
+                                res.id,
+                                "up"
+                              );
+                            }}
                           >
-                            <span className="line-through">{res.title}</span>
-                            <form action={restoreRoadmapResource}>
-                              <input
-                                type="hidden"
-                                name="roadmapId"
-                                value={roadmapId}
-                              />
-                              <input
-                                type="hidden"
-                                name="stepId"
-                                value={step.id}
-                              />
-                              <input
-                                type="hidden"
-                                name="resourceId"
-                                value={res.id}
-                              />
-                              <button className="text-neutral-300 hover:text-white">
-                                Restore
-                              </button>
-                            </form>
-                          </li>
+                            <button
+                              type="submit"
+                              aria-label="Move resource up"
+                              className="wm-btn-chrome px-1.5 py-0.5 text-xs"
+                            >
+                              ↑
+                            </button>
+                          </form>
+                          <form
+                            action={async () => {
+                              "use server";
+                              await moveRoadmapResource(
+                                roadmapId,
+                                step.id,
+                                res.id,
+                                "down"
+                              );
+                            }}
+                          >
+                            <button
+                              type="submit"
+                              aria-label="Move resource down"
+                              className="wm-btn-chrome px-1.5 py-0.5 text-xs"
+                            >
+                              ↓
+                            </button>
+                          </form>
+                          <form action={archiveRoadmapResource}>
+                            <input
+                              type="hidden"
+                              name="roadmapId"
+                              value={roadmapId}
+                            />
+                            <input
+                              type="hidden"
+                              name="stepId"
+                              value={step.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="resourceId"
+                              value={res.id}
+                            />
+                            <button className="font-mono-tech text-[10px] font-semibold text-[var(--wm-amber-ink)] hover:underline">
+                              Archive
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+                    ))}
+
+                    {/* Add Resource */}
+                    <form
+                      action={addRoadmapResource}
+                      className="flex flex-wrap items-center gap-2 pt-2"
+                    >
+                      <input type="hidden" name="roadmapId" value={roadmapId} />
+                      <input type="hidden" name="stepId" value={step.id} />
+                      <input
+                        type="text"
+                        name="title"
+                        aria-label="New resource title"
+                        placeholder="Resource title"
+                        required
+                        className="wm-input w-full sm:w-auto px-2.5 py-1.5 text-xs"
+                      />
+                      <input
+                        type="url"
+                        name="url"
+                        aria-label="New resource URL"
+                        placeholder="https://..."
+                        required
+                        className="wm-input w-full sm:w-auto sm:min-w-[200px] sm:flex-1 px-2.5 py-1.5 text-xs"
+                      />
+                      <select
+                        name="type"
+                        aria-label="New resource type"
+                        defaultValue="article"
+                        className="wm-input px-2.5 py-1.5 text-xs"
+                      >
+                        {RESOURCE_TYPES.map((t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
                         ))}
-                      </ul>
-                    </details>
-                  )}
+                      </select>
+                      <select
+                        name="isFree"
+                        aria-label="New resource cost"
+                        defaultValue=""
+                        className="wm-input px-2.5 py-1.5 text-xs"
+                      >
+                        <option value="">Cost: Unknown</option>
+                        <option value="true">Free</option>
+                        <option value="false">Paid</option>
+                      </select>
+                      <button
+                        type="submit"
+                        className="wm-btn-primary font-mono-tech px-3 py-1.5 text-[10px] font-bold uppercase"
+                      >
+                        + Add resource
+                      </button>
+                    </form>
+
+                    {/* Archived Resources */}
+                    {archivedResources.length > 0 && (
+                      <details className="pt-2 text-xs text-[var(--wm-ink-muted)]">
+                        <summary className="font-mono-tech cursor-pointer hover:text-[var(--wm-ink)]">
+                          Archived resources ({archivedResources.length})
+                        </summary>
+                        <ul className="mt-2 space-y-1.5">
+                          {archivedResources.map((res) => (
+                            <li
+                              key={res.id}
+                              className="flex items-center justify-between border border-dashed border-[var(--wm-border-soft)] bg-[var(--wm-surface-alt)] px-3 py-1.5"
+                            >
+                              <span className="line-through">{res.title}</span>
+                              <form action={restoreRoadmapResource}>
+                                <input
+                                  type="hidden"
+                                  name="roadmapId"
+                                  value={roadmapId}
+                                />
+                                <input
+                                  type="hidden"
+                                  name="stepId"
+                                  value={step.id}
+                                />
+                                <input
+                                  type="hidden"
+                                  name="resourceId"
+                                  value={res.id}
+                                />
+                                <button className="font-mono-tech text-[10px] font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline">
+                                  Restore
+                                </button>
+                              </form>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                  </div>
                 </div>
               </div>
             );
@@ -698,21 +734,21 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
 
         {/* Archived Steps */}
         {archivedSteps.length > 0 && (
-          <details className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4 text-sm text-neutral-400">
-            <summary className="cursor-pointer hover:text-neutral-200">
+          <details className="border border-dashed border-[var(--wm-border-soft)] bg-[var(--wm-surface)] p-3.5 text-xs text-[var(--wm-ink-muted)]">
+            <summary className="font-mono-tech cursor-pointer font-bold uppercase hover:text-[var(--wm-ink)]">
               Archived steps ({archivedSteps.length})
             </summary>
             <ul className="mt-3 space-y-2">
               {archivedSteps.map((step) => (
                 <li
                   key={step.id}
-                  className="flex items-center justify-between rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-xs"
+                  className="flex items-center justify-between border border-[var(--wm-border-soft)] bg-[var(--wm-surface-alt)] px-3 py-2"
                 >
                   <span className="line-through">{step.title}</span>
                   <form action={restoreRoadmapStep}>
                     <input type="hidden" name="roadmapId" value={roadmapId} />
                     <input type="hidden" name="stepId" value={step.id} />
-                    <button className="text-neutral-300 hover:text-white">
+                    <button className="font-mono-tech text-[10px] font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline">
                       Restore
                     </button>
                   </form>

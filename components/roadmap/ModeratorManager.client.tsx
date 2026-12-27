@@ -52,32 +52,39 @@ export default function ModeratorManager({
   }
 
   return (
-    <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 space-y-5">
-      <div className="space-y-1">
-        <h2 className="text-sm font-medium text-neutral-200">Moderators</h2>
-        <p className="text-xs text-neutral-400">
-          Owner: {ownerUsername ? `@${ownerUsername}` : "Unassigned"} · Only the
-          owner and global admins can add or remove moderators.
+    <section className="wm-teal-card p-4 sm:p-5 space-y-4">
+      <div className="space-y-1 border-b border-dashed border-[var(--wm-border-soft)] pb-2">
+        <h2 className="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[var(--wm-ink)]">
+          :: Moderators
+        </h2>
+        <p className="text-xs text-[var(--wm-ink-muted)]">
+          Owner:{" "}
+          <strong className="font-mono-tech">
+            {ownerUsername ? `@${ownerUsername}` : "Unassigned"}
+          </strong>{" "}
+          · Only the owner and global admins can add or remove moderators.
         </p>
       </div>
 
       {moderators.length === 0 ? (
-        <p className="text-xs text-neutral-500">No co-moderators yet.</p>
+        <p className="text-xs text-[var(--wm-ink-muted)]">No co-moderators yet.</p>
       ) : (
         <ul className="space-y-2 max-w-md">
           {moderators.map((mod) => (
             <li
               key={mod.id}
-              className="flex items-center justify-between rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm"
+              className="wm-surface-flat flex items-center justify-between px-3 py-2 text-xs"
             >
-              <span className="text-neutral-200">@{mod.username}</span>
+              <span className="font-mono-tech font-bold text-[var(--wm-ink)]">
+                @{mod.username}
+              </span>
               {canManage && (
                 <form action={removeRoadmapModerator}>
                   <input type="hidden" name="roadmapId" value={roadmapId} />
                   <input type="hidden" name="userId" value={mod.id} />
                   <button
                     type="submit"
-                    className="text-xs text-neutral-400 hover:text-red-400 transition"
+                    className="font-mono-tech text-[11px] font-semibold text-[var(--wm-danger-ink)] hover:underline"
                   >
                     Remove
                   </button>
@@ -95,21 +102,30 @@ export default function ModeratorManager({
             type="text"
             name="username"
             required
+            aria-label="Username to add as moderator"
             placeholder="Username to add as moderator"
-            className="flex-1 rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+            className="wm-input flex-1 px-3 py-1.5 text-xs"
           />
           <button
             type="submit"
             disabled={loading}
-            className="rounded bg-neutral-200 px-3 py-2 text-xs font-medium text-neutral-900 hover:bg-white transition disabled:opacity-60"
+            className="wm-btn-chrome font-mono-tech px-3 py-1.5 text-[11px] font-bold uppercase disabled:opacity-60"
           >
             {loading ? "Adding..." : "Add mod"}
           </button>
         </form>
       )}
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
-      {success && <p className="text-xs text-emerald-400">{success}</p>}
+      {error && (
+        <p className="wm-badge-danger px-2.5 py-1.5 text-xs">
+          {error}
+        </p>
+      )}
+      {success && (
+        <p className="wm-badge-accent px-2.5 py-1.5 text-xs font-medium">
+          {success}
+        </p>
+      )}
     </section>
   );
 }

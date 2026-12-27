@@ -89,54 +89,67 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
     : null;
 
   return (
-    <div className="space-y-10">
-      <header className="space-y-2">
-        <div className="flex items-center gap-3 flex-wrap">
-          <h1 className="text-2xl font-semibold text-neutral-100">
-            {profileUser.displayName || profileUser.username}
-          </h1>
-          <span className="text-sm text-neutral-500">
-            @{profileUser.username}
+    <div className="space-y-6 max-w-3xl">
+      <header className="wm-window-white overflow-hidden">
+        <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
+          <span>W:/u/{profileUser.username}</span>
+          <span aria-hidden className="flex items-center gap-1">
+            <span className="wm-win-dot">_</span>
+            <span className="wm-win-dot">□</span>
           </span>
-          {profileUser.role === "admin" && (
-            <span className="rounded-full border border-neutral-700 bg-neutral-900 px-2.5 py-0.5 text-[11px] text-neutral-300">
-              Admin
-            </span>
-          )}
         </div>
+        <div className="wm-halftone p-4">
+          <div className="wm-surface p-4 space-y-2">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="h1">
+                {profileUser.displayName || profileUser.username}
+              </h1>
+              <span className="font-mono-tech text-xs text-[var(--wm-ink-muted)]">
+                @{profileUser.username}
+              </span>
+              {profileUser.role === "admin" && (
+                <span className="wm-badge-accent font-mono-tech px-2 py-0.5 text-[10px] font-bold uppercase">
+                  Admin
+                </span>
+              )}
+            </div>
 
-        {profileUser.bio && (
-          <p className="text-sm text-neutral-300 max-w-2xl">
-            {profileUser.bio}
-          </p>
-        )}
+            {profileUser.bio && (
+              <p className="text-sm text-[var(--wm-ink)] max-w-2xl">
+                {profileUser.bio}
+              </p>
+            )}
 
-        {joinedDate && (
-          <div className="flex items-center gap-4 flex-wrap">
-            <p className="text-xs text-neutral-500">Joined {joinedDate}</p>
-            {viewer && !isOwner && (
-              <ReportButton
-                targetType="user"
-                targetId={profileUser._id.toString()}
-                canReport={true}
-                label="Report user"
-              />
+            {joinedDate && (
+              <div className="flex items-center gap-4 flex-wrap">
+                <p className="font-mono-tech text-[11px] text-[var(--wm-ink-muted)]">
+                  Joined {joinedDate}
+                </p>
+                {viewer && !isOwner && (
+                  <ReportButton
+                    targetType="user"
+                    targetId={profileUser._id.toString()}
+                    canReport={true}
+                    label="Report user"
+                  />
+                )}
+              </div>
             )}
           </div>
-        )}
+        </div>
       </header>
 
-      <section className="space-y-4">
-        <h2 className="text-sm font-medium text-neutral-300">
-          Created & Moderated Roadmaps
+      <section className="wm-dashed-box p-4 space-y-3">
+        <h2 className="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[var(--wm-ink)]">
+          :: Created &amp; Moderated Roadmaps ({roadmaps.length})
         </h2>
 
         {roadmaps.length === 0 ? (
-          <p className="text-sm text-neutral-500">
+          <p className="text-xs text-[var(--wm-ink-muted)]">
             No roadmaps created or moderated yet.
           </p>
         ) : (
-          <ul className="grid gap-3 max-w-2xl">
+          <ul className="grid gap-2.5">
             {roadmaps.map(
               (r: {
                 _id: { toString(): string };
@@ -147,20 +160,22 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
               }) => (
                 <li
                   key={r._id.toString()}
-                  className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4 hover:border-neutral-700 transition"
+                  className="wm-window-white p-3 hover:-translate-y-0.5 transition"
                 >
                   <Link
                     href={`/roadmaps/${r.slug}`}
                     className="flex items-center justify-between gap-4"
                   >
                     <div>
-                      <p className="text-sm font-medium text-neutral-100">
+                      <p className="text-sm font-bold text-[var(--wm-ink)]">
                         {r.title}
                       </p>
-                      <p className="text-xs text-neutral-400">{r.domain}</p>
+                      <p className="font-mono-tech text-[11px] text-[var(--wm-ink-muted)]">
+                        {r.domain}
+                      </p>
                     </div>
                     {r.status === "draft" && (
-                      <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] text-amber-400">
+                      <span className="wm-badge-amber font-mono-tech px-2 py-0.5 text-[10px] font-bold uppercase">
                         Draft
                       </span>
                     )}
@@ -172,40 +187,41 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
         )}
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-sm font-medium text-neutral-300">
-          Approved Proposals ({approvedProposals.length})
+      <section className="wm-dashed-box p-4 space-y-3">
+        <h2 className="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[var(--wm-ink)]">
+          :: Approved Proposals ({approvedProposals.length})
         </h2>
 
         {approvedProposals.length === 0 ? (
-          <p className="text-sm text-neutral-500">
+          <p className="text-xs text-[var(--wm-ink-muted)]">
             No approved change proposals yet.
           </p>
         ) : (
-          <ul className="grid gap-3 max-w-2xl">
+          <ul className="grid gap-2.5">
             {approvedProposals.map((p) => {
               const rm = proposalRoadmapMap.get(p.roadmapId.toString());
               const pid = p._id.toString();
               return (
-                <li
-                  key={pid}
-                  className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4 hover:border-neutral-700 transition"
-                >
+                <li key={pid} className="wm-window-white p-3">
                   {rm ? (
                     <Link
                       href={`/roadmaps/${rm.slug}/proposals/${pid}`}
                       className="flex items-center justify-between gap-4"
                     >
                       <div>
-                        <p className="text-sm font-medium text-neutral-100">
+                        <p className="text-sm font-bold text-[var(--wm-ink)]">
                           {p.title}
                         </p>
-                        <p className="text-xs text-neutral-400">{rm.title}</p>
+                        <p className="font-mono-tech text-[11px] text-[var(--wm-ink-muted)]">
+                          {rm.title}
+                        </p>
                       </div>
-                      <span className="text-xs text-emerald-400">Approved</span>
+                      <span className="wm-badge-accent font-mono-tech px-2 py-0.5 text-[10px] font-bold uppercase">
+                        Approved
+                      </span>
                     </Link>
                   ) : (
-                    <p className="text-sm text-neutral-200">{p.title}</p>
+                    <p className="text-sm text-[var(--wm-ink)]">{p.title}</p>
                   )}
                 </li>
               );
@@ -215,7 +231,7 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
       </section>
 
       {isOwner && (
-        <section className="pt-2">
+        <section>
           <EditProfileForm
             username={profileUser.username}
             displayName={profileUser.displayName ?? ""}
