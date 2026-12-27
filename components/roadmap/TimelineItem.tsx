@@ -8,6 +8,16 @@ import CommentThread, {
   type SerializedComment,
 } from "../comments/CommentThread.client";
 
+const RESOURCE_TYPE_STYLES: Record<ResourceType, string> = {
+  article: "wm-badge-cobalt",
+  video: "wm-badge-danger",
+  tool: "wm-badge-amber",
+  course: "wm-badge-cobalt",
+  book: "wm-badge-accent",
+  repo: "wm-badge-neutral",
+  docs: "wm-badge-accent",
+};
+
 interface Resource {
   id: string;
   title: string;
@@ -60,150 +70,142 @@ export default function TimelineItem({
     canTrackProgress && totalResources > 0 && completedCount === totalResources;
 
   const stepComments = step.comments ?? [];
+  const paddedIdx = String(index).padStart(2, "0");
 
   return (
-    <div
-      className="
-        relative space-y-6 rounded-xl
-        border border-neutral-800
-        bg-neutral-900/40 p-4 sm:p-6 ui-transition hover:border-neutral-700
-      "
+    <article
+      data-wm-step
+      className="wm-window-white overflow-hidden ui-transition hover:shadow-[4px_4px_0_var(--wm-shadow)]"
     >
-      {/* Step Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div className="space-y-1">
-          <h3 className="text-lg font-medium text-neutral-100">
-            {index}. {step.title}
-          </h3>
-
-          {step.description && (
-            <p className="text-sm text-neutral-400">{step.description}</p>
-          )}
-
-          {canTrackProgress && totalResources > 0 && (
-            <p className="text-xs text-neutral-500">
-              {completedCount} / {totalResources} resources completed
-            </p>
-          )}
-        </div>
-
-        {isCompleted && (
-          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400 shrink-0">
-            Completed
+      {/* Retro OS Step Header Bar */}
+      <div className="wm-window-bar font-mono-tech flex items-center justify-between gap-3 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider">
+        <h3 className="min-w-0 truncate">
+          {paddedIdx}. {step.title}
+        </h3>
+        <span className="flex items-center gap-2 shrink-0">
+          <span>
+            {isCompleted
+              ? `${completedCount}/${totalResources} DONE ✓`
+              : canTrackProgress && totalResources > 0
+                ? `${completedCount}/${totalResources} DONE`
+                : `${totalResources} RES`}
           </span>
+          <span aria-hidden className="hidden sm:inline-flex items-center gap-0.5">
+            <span className="wm-win-dot">_</span>
+            <span className="wm-win-dot">□</span>
+          </span>
+        </span>
+      </div>
+
+      {/* Step Body */}
+      <div className="p-3 sm:p-4 space-y-3">
+        {step.description && (
+          <p className="text-xs sm:text-sm text-[var(--wm-ink-muted)]">
+            {step.description}
+          </p>
+        )}
+
+        {/* Resources */}
+        {step.resources.length > 0 && (
+          <ul className="space-y-2">
+            {step.resources.map((res) => {
+              const checked = completedResources.includes(res.id);
+
+              return (
+                <li
+                  key={res.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border border-[var(--wm-border-soft)] bg-[var(--wm-surface-alt)] px-3 py-2.5 hover:border-[var(--wm-cobalt-mid)] hover:bg-[var(--wm-surface)] transition"
+                >
+                  <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                    {canTrackProgress && (
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => onToggleResource(res.id)}
+                        aria-label={`Mark ${res.title} completed`}
+                        className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--wm-accent-mid)]"
+                      />
+                    )}
+
+                    <div className="flex flex-col gap-1 min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span
+                          className={`font-mono-tech px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider shrink-0 ${
+                            RESOURCE_TYPE_STYLES[res.type] ?? "wm-badge-neutral"
+                          }`}
+                        >
+                          {res.type}
+                        </span>
+
+                        {res.isFree === true && (
+                          <span className="wm-badge-accent font-mono-tech px-1.5 py-0.5 text-[9px] font-bold uppercase shrink-0">
+                            Free
+                          </span>
+                        )}
+
+                        {res.isFree === false && (
+                          <span className="wm-badge-amber font-mono-tech px-1.5 py-0.5 text-[9px] font-bold uppercase shrink-0">
+                            Paid
+                          </span>
+                        )}
+
+                        {(res.openFlagCount ?? 0) > 0 && (
+                          <span className="wm-badge-danger font-mono-tech px-1.5 py-0.5 text-[9px] font-bold uppercase shrink-0">
+                            Flagged ({res.openFlagCount})
+                          </span>
+                        )}
+
+                        {isSafeHttpUrl(res.url) ? (
+                          <a
+                            href={res.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm font-medium text-[var(--wm-ink)] hover:text-[var(--wm-cobalt-mid)] hover:underline break-words"
+                          >
+                            {res.title}
+                          </a>
+                        ) : (
+                          <span
+                            title="Unsafe link blocked"
+                            className="text-sm text-[var(--wm-ink-subtle)] line-through break-words"
+                          >
+                            {res.title}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
+                    <UpvoteButton
+                      targetType="resource"
+                      targetId={`${roadmapId}:${res.id}`}
+                      initialCount={res.upvoteCount ?? 0}
+                      initialVoted={Boolean(res.userVoted)}
+                      canVote={Boolean(currentUserId)}
+                      revalidateSlug={roadmapSlug}
+                      label={`Upvote ${res.title}`}
+                    />
+                    <ResourceFlagButton
+                      roadmapId={roadmapId}
+                      stepId={step.id}
+                      resourceId={res.id}
+                      canFlag={Boolean(currentUserId)}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
 
-      {/* Resources */}
-      {step.resources.length > 0 && (
-        <ul className="space-y-3">
-          {step.resources.map((res) => {
-            const checked = completedResources.includes(res.id);
-
-            return (
-              <li
-                key={res.id}
-                className="
-                  flex flex-col sm:flex-row sm:items-start justify-between gap-3
-                  rounded-lg
-                  border border-neutral-800
-                  bg-neutral-950/60 p-3.5 sm:p-4 ui-transition hover:bg-neutral-900/70
-                "
-              >
-                <div className="flex items-start gap-3 min-w-0 flex-1">
-                  {canTrackProgress && (
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => onToggleResource(res.id)}
-                      className="
-                        mt-1 h-4 w-4 shrink-0
-                        rounded border border-neutral-700
-                        bg-neutral-900 text-neutral-200
-                        accent-neutral-200
-                        transition
-                        hover:scale-105
-                        focus:outline-none
-                        focus:ring-2 focus:ring-neutral-700
-                        disabled:opacity-50
-                      "
-                    />
-                  )}
-
-                  <div className="flex flex-col gap-1 min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] uppercase tracking-wide text-neutral-500 shrink-0">
-                        {res.type}
-                      </span>
-
-                      {res.isFree === true && (
-                        <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-400 shrink-0">
-                          Free
-                        </span>
-                      )}
-
-                      {res.isFree === false && (
-                        <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-400 shrink-0">
-                          Paid
-                        </span>
-                      )}
-
-                      {(res.openFlagCount ?? 0) > 0 && (
-                        <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-300 shrink-0">
-                          Flagged ({res.openFlagCount})
-                        </span>
-                      )}
-
-                      {isSafeHttpUrl(res.url) ? (
-                        <a
-                          href={res.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm text-neutral-200 ui-transition hover:text-neutral-100 break-words"
-                        >
-                          {res.title}
-                        </a>
-                      ) : (
-                        <span
-                          title="Unsafe link blocked"
-                          className="text-sm text-neutral-500 line-through break-words"
-                        >
-                          {res.title}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0 self-end sm:self-start">
-                  <UpvoteButton
-                    targetType="resource"
-                    targetId={`${roadmapId}:${res.id}`}
-                    initialCount={res.upvoteCount ?? 0}
-                    initialVoted={Boolean(res.userVoted)}
-                    canVote={Boolean(currentUserId)}
-                    revalidateSlug={roadmapSlug}
-                    label={`Upvote ${res.title}`}
-                  />
-                  <ResourceFlagButton
-                    roadmapId={roadmapId}
-                    stepId={step.id}
-                    resourceId={res.id}
-                    canFlag={Boolean(currentUserId)}
-                  />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {/* Step-level Discussion */}
-      <details className="border-t border-neutral-800/80 pt-3">
-        <summary className="cursor-pointer text-xs text-neutral-400 hover:text-neutral-200 transition">
+      {/* Diagonal Hatch Step-Discussion Footer */}
+      <details className="border-t-[1.5px] border-[var(--wm-border)]">
+        <summary className="wm-hatch font-mono-tech cursor-pointer px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider hover:opacity-90">
           Step discussion ({stepComments.length})
         </summary>
-        <div className="mt-3">
+        <div className="border-t border-dashed border-[var(--wm-border-soft)] bg-[var(--wm-surface)] p-3 sm:p-4">
           <CommentThread
             roadmapId={roadmapId}
             roadmapSlug={roadmapSlug}
@@ -216,6 +218,6 @@ export default function TimelineItem({
           />
         </div>
       </details>
-    </div>
+    </article>
   );
 }

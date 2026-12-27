@@ -58,7 +58,7 @@ export default function ResourceFlagButton({
           setOpen((v) => !v);
           setError(null);
         }}
-        className="text-[11px] text-neutral-500 hover:text-amber-400 transition"
+        className="font-mono-tech text-[11px] text-[var(--wm-ink-muted)] hover:text-[var(--wm-amber-ink)] hover:underline transition"
       >
         {done ? "Flagged" : "Flag"}
       </button>
@@ -66,15 +66,18 @@ export default function ResourceFlagButton({
       {open && (
         <form
           onSubmit={handleSubmit}
-          className="mt-2 space-y-2 rounded-lg border border-neutral-800 bg-neutral-950 p-3 max-w-xs"
+          className="wm-window-white mt-2 space-y-2 p-3 max-w-xs"
         >
-          <p className="text-xs font-medium text-neutral-300">Flag resource</p>
+          <p className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[var(--wm-ink)]">
+            Flag resource
+          </p>
 
           <select
+            name="reason"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             aria-label="Flag reason"
-            className="w-full rounded border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs text-neutral-100"
+            className="wm-input w-full px-2 py-1 text-xs"
           >
             <option value="broken_link">Broken link</option>
             <option value="outdated">Outdated content</option>
@@ -83,28 +86,32 @@ export default function ResourceFlagButton({
           </select>
 
           <input
+            name="note"
+            aria-label="Flag note"
             type="text"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={500}
             placeholder="Optional note for moderators..."
-            className="w-full rounded border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs text-neutral-100"
+            className="wm-input w-full px-2 py-1 text-xs"
           />
 
-          {error && <p className="text-[11px] text-red-400">{error}</p>}
+          {error && (
+            <p className="text-[11px] text-[var(--wm-danger-ink)]">{error}</p>
+          )}
 
           <div className="flex items-center gap-2">
             <button
               type="submit"
               disabled={submitting}
-              className="rounded bg-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-900 hover:bg-white transition disabled:opacity-60"
+              className="wm-btn-primary font-mono-tech px-2.5 py-1 text-[10px] font-bold uppercase disabled:opacity-60"
             >
               {submitting ? "Sending..." : "Submit flag"}
             </button>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="text-xs text-neutral-400 hover:text-neutral-200"
+              className="wm-btn-chrome font-mono-tech px-2 py-1 text-[10px] uppercase"
             >
               Cancel
             </button>

@@ -126,9 +126,9 @@ export default function CommentThread({
   }
 
   return (
-    <div className={compact ? "space-y-4" : "space-y-6"}>
+    <div className={compact ? "space-y-3" : "space-y-4"}>
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <span className="text-xs text-neutral-400">
+        <span className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]">
           {comments.length} {comments.length === 1 ? "comment" : "comments"}
         </span>
 
@@ -136,10 +136,8 @@ export default function CommentThread({
           <button
             type="button"
             onClick={() => setSortBy("top")}
-            className={`rounded border px-2 py-0.5 transition ${
-              sortBy === "top"
-                ? "border-neutral-600 bg-neutral-800 text-neutral-100"
-                : "border-neutral-800 text-neutral-400 hover:text-neutral-200"
+            className={`font-mono-tech px-2 py-0.5 text-[10px] font-bold uppercase transition ${
+              sortBy === "top" ? "wm-btn-primary" : "wm-btn-chrome"
             }`}
           >
             Top
@@ -147,10 +145,8 @@ export default function CommentThread({
           <button
             type="button"
             onClick={() => setSortBy("new")}
-            className={`rounded border px-2 py-0.5 transition ${
-              sortBy === "new"
-                ? "border-neutral-600 bg-neutral-800 text-neutral-100"
-                : "border-neutral-800 text-neutral-400 hover:text-neutral-200"
+            className={`font-mono-tech px-2 py-0.5 text-[10px] font-bold uppercase transition ${
+              sortBy === "new" ? "wm-btn-primary" : "wm-btn-chrome"
             }`}
           >
             New
@@ -159,36 +155,36 @@ export default function CommentThread({
       </div>
 
       {error && (
-        <p className="rounded border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-          {error}
-        </p>
+        <p className="wm-badge-danger px-3 py-2 text-xs">{error}</p>
       )}
 
       {/* New Comment Form */}
       {currentUserId ? (
         <form onSubmit={(e) => handlePost(e)} className="space-y-2">
           <textarea
+            name="body"
+            aria-label="Write a comment"
             value={body}
             onChange={(e) => setBody(e.target.value)}
             rows={compact ? 2 : 3}
             maxLength={2000}
             required
             placeholder="Share a suggestion, question, or feedback..."
-            className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+            className="wm-input w-full px-3 py-2 text-sm"
           />
           <button
             type="submit"
             disabled={busy || !body.trim()}
-            className="rounded-md bg-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-900 hover:bg-white transition disabled:opacity-50"
+            className="wm-btn-primary font-mono-tech px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider disabled:opacity-50"
           >
             {busy ? "Posting..." : "Post comment"}
           </button>
         </form>
       ) : (
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-[var(--wm-ink-muted)]">
           <Link
             href="/login"
-            className="text-neutral-300 underline underline-offset-4 hover:text-white"
+            className="font-bold text-[var(--wm-cobalt-soft-ink)] underline underline-offset-4 hover:opacity-80"
           >
             Sign in
           </Link>{" "}
@@ -198,9 +194,9 @@ export default function CommentThread({
 
       {/* Comments List */}
       {sortedTopLevel.length === 0 ? (
-        <p className="text-xs text-neutral-500">No comments yet.</p>
+        <p className="text-xs text-[var(--wm-ink-muted)]">No comments yet.</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-2.5">
           {sortedTopLevel.map((comment) => {
             const replies = (repliesByParent.get(comment.id) ?? []).sort(
               (a, b) =>
@@ -214,39 +210,39 @@ export default function CommentThread({
             return (
               <li
                 key={comment.id}
-                className="rounded-lg border border-neutral-800 bg-neutral-950/60 p-3.5 space-y-3"
+                className="wm-surface-alt p-3 space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap text-xs">
                       <Link
                         href={`/u/${comment.authorUsername}`}
-                        className="font-medium text-neutral-200 hover:underline"
+                        className="font-mono-tech font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
                       >
                         @{comment.authorUsername}
                       </Link>
-                      <span className="text-neutral-500">
+                      <span className="font-mono-tech text-[10px] text-[var(--wm-ink-muted)]">
                         {new Date(comment.createdAt).toLocaleDateString("en-US")}
                       </span>
                       {comment.isPinned && (
-                        <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-300">
+                        <span className="wm-badge-accent font-mono-tech px-1.5 py-0.5 text-[9px] font-bold uppercase">
                           Pinned
                         </span>
                       )}
                     </div>
 
                     {comment.isDeleted ? (
-                      <p className="text-xs italic text-neutral-500">
+                      <p className="text-xs italic text-[var(--wm-ink-subtle)]">
                         [deleted]
                       </p>
                     ) : (
-                      <p className="text-sm text-neutral-200 whitespace-pre-wrap break-words">
+                      <p className="text-sm text-[var(--wm-ink)] whitespace-pre-wrap break-words">
                         {comment.body}
                       </p>
                     )}
 
                     {!comment.isDeleted && (
-                      <div className="flex items-center gap-3 flex-wrap pt-1 text-xs">
+                      <div className="flex items-center gap-3 flex-wrap pt-0.5 text-xs">
                         {currentUserId && (
                           <button
                             type="button"
@@ -255,7 +251,7 @@ export default function CommentThread({
                                 replyingTo === comment.id ? null : comment.id
                               )
                             }
-                            className="text-neutral-400 hover:text-neutral-200 transition"
+                            className="font-mono-tech text-[11px] font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
                           >
                             Reply
                           </button>
@@ -264,7 +260,7 @@ export default function CommentThread({
                           <button
                             type="button"
                             onClick={() => handlePin(comment.id)}
-                            className="text-neutral-400 hover:text-emerald-300 transition"
+                            className="font-mono-tech text-[11px] font-bold text-[var(--wm-accent-soft-ink)] hover:underline"
                           >
                             {comment.isPinned ? "Unpin" : "Pin"}
                           </button>
@@ -273,7 +269,7 @@ export default function CommentThread({
                           <button
                             type="button"
                             onClick={() => handleDelete(comment.id)}
-                            className="text-neutral-500 hover:text-red-400 transition"
+                            className="font-mono-tech text-[11px] text-[var(--wm-ink-muted)] hover:text-[var(--wm-danger-ink)] hover:underline"
                           >
                             Delete
                           </button>
@@ -306,22 +302,24 @@ export default function CommentThread({
                 {replyingTo === comment.id && currentUserId && (
                   <form
                     onSubmit={(e) => handlePost(e, comment.id)}
-                    className="pl-4 border-l border-neutral-800 space-y-2"
+                    className="pl-3 border-l-2 border-[var(--wm-cobalt-mid)] space-y-2"
                   >
                     <textarea
+                      name="replyBody"
+                      aria-label="Write a reply"
                       value={replyBody}
                       onChange={(e) => setReplyBody(e.target.value)}
                       rows={2}
                       maxLength={2000}
                       required
                       placeholder={`Reply to @${comment.authorUsername}...`}
-                      className="w-full rounded border border-neutral-800 bg-neutral-900 px-2.5 py-1.5 text-xs text-neutral-100"
+                      className="wm-input w-full px-2.5 py-1.5 text-xs"
                     />
                     <div className="flex items-center gap-2">
                       <button
                         type="submit"
                         disabled={busy || !replyBody.trim()}
-                        className="rounded bg-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-900 hover:bg-white transition disabled:opacity-50"
+                        className="wm-btn-primary font-mono-tech px-2.5 py-1 text-[10px] font-bold uppercase disabled:opacity-50"
                       >
                         Reply
                       </button>
@@ -331,7 +329,7 @@ export default function CommentThread({
                           setReplyingTo(null);
                           setReplyBody("");
                         }}
-                        className="text-xs text-neutral-400 hover:text-neutral-200"
+                        className="wm-btn-chrome font-mono-tech px-2 py-1 text-[10px] uppercase"
                       >
                         Cancel
                       </button>
@@ -341,7 +339,7 @@ export default function CommentThread({
 
                 {/* Replies (1 level) */}
                 {replies.length > 0 && (
-                  <ul className="pl-4 border-l border-neutral-800 space-y-2.5">
+                  <ul className="pl-3.5 border-l-2 border-[var(--wm-border-soft)] space-y-2">
                     {replies.map((reply) => {
                       const canDeleteReply =
                         Boolean(currentUserId) &&
@@ -349,17 +347,17 @@ export default function CommentThread({
                       return (
                         <li
                           key={reply.id}
-                          className="flex items-start justify-between gap-3 pt-1"
+                          className="wm-surface-flat flex items-start justify-between gap-3 p-2.5"
                         >
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex items-center gap-2 text-xs">
                               <Link
                                 href={`/u/${reply.authorUsername}`}
-                                className="font-medium text-neutral-200 hover:underline"
+                                className="font-mono-tech font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
                               >
                                 @{reply.authorUsername}
                               </Link>
-                              <span className="text-neutral-500">
+                              <span className="font-mono-tech text-[10px] text-[var(--wm-ink-muted)]">
                                 {new Date(reply.createdAt).toLocaleDateString(
                                   "en-US"
                                 )}
@@ -367,11 +365,11 @@ export default function CommentThread({
                             </div>
 
                             {reply.isDeleted ? (
-                              <p className="text-xs italic text-neutral-500">
+                              <p className="text-xs italic text-[var(--wm-ink-subtle)]">
                                 [deleted]
                               </p>
                             ) : (
-                              <p className="text-xs sm:text-sm text-neutral-300 whitespace-pre-wrap break-words">
+                              <p className="text-xs sm:text-sm text-[var(--wm-ink)] whitespace-pre-wrap break-words">
                                 {reply.body}
                               </p>
                             )}
@@ -382,7 +380,7 @@ export default function CommentThread({
                                   <button
                                     type="button"
                                     onClick={() => handleDelete(reply.id)}
-                                    className="text-neutral-500 hover:text-red-400 transition"
+                                    className="font-mono-tech text-[11px] text-[var(--wm-ink-muted)] hover:text-[var(--wm-danger-ink)] hover:underline"
                                   >
                                     Delete
                                   </button>

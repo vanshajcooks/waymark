@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { motion } from "framer-motion";
 import { toggleVote } from "../../actions/votes";
 import type { VoteTargetType } from "../../models/Vote";
 
@@ -52,22 +53,31 @@ export default function UpvoteButton({
 
   return (
     <div className="inline-flex flex-col items-start gap-1">
-      <button
+      <motion.button
         type="button"
         onClick={handleClick}
         disabled={isPending}
         aria-pressed={voted}
         aria-label={label}
-        className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition disabled:opacity-60 ${
-          voted
-            ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-            : "border-neutral-700 bg-neutral-900 text-neutral-300 hover:border-neutral-600 hover:text-white"
+        whileHover={{ y: -1 }}
+        whileTap={{ scale: 0.94 }}
+        transition={{ type: "spring", stiffness: 500, damping: 25 }}
+        className={`font-mono-tech inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold transition disabled:opacity-60 ${
+          voted ? "wm-btn-primary" : "wm-btn-chrome"
         }`}
       >
-        <span aria-hidden>▲</span>
+        <motion.span
+          aria-hidden
+          animate={voted ? { y: [0, -2, 0] } : { y: 0 }}
+          transition={{ duration: 0.22 }}
+        >
+          ▲
+        </motion.span>
         <span>{count}</span>
-      </button>
-      {error && <span className="text-[11px] text-red-400">{error}</span>}
+      </motion.button>
+      {error && (
+        <span className="text-[11px] text-[var(--wm-danger-ink)]">{error}</span>
+      )}
     </div>
   );
 }
