@@ -14,7 +14,7 @@ const ProgressSchema = new Schema(
       required: true,
     },
 
-    // ✅ Store RESOURCE IDS as STRINGS (not ObjectIds)
+    // Store RESOURCE IDS as STRINGS (not ObjectIds)
     completedResources: {
       type: [String],
       default: [],

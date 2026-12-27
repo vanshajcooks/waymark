@@ -183,6 +183,12 @@ const RoadmapSchema = new Schema<IRoadmap>(
 
 RoadmapSchema.index({ status: 1, contentUpdatedAt: -1 });
 RoadmapSchema.index({ status: 1, upvoteCount: -1 });
+RoadmapSchema.index({
+  title: "text",
+  description: "text",
+  domain: "text",
+  tags: "text",
+});
 
 const Roadmap: Model<IRoadmap> =
   (models.Roadmap as Model<IRoadmap>) ||
