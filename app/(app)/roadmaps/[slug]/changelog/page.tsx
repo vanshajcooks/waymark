@@ -53,11 +53,11 @@ export default async function RoadmapChangelogPage({
   );
 
   return (
-    <div className="space-y-5 max-w-3xl">
+    <div className="mx-auto space-y-5 max-w-4xl">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <Link
           href={`/roadmaps/${roadmap.slug}`}
-          className="font-mono-tech text-xs font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+          className="font-mono-tech text-xs font-bold text-[var(--wm-primary-soft-ink)] hover:underline"
         >
           ← Back to {roadmap.title}
         </Link>
@@ -69,28 +69,17 @@ export default async function RoadmapChangelogPage({
         </Link>
       </div>
 
-      <header className="wm-window-white overflow-hidden">
-        <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
-          <span>W:/roadmaps/{roadmap.slug}/changelog</span>
-          <span aria-hidden className="flex items-center gap-1">
-            <span className="wm-win-dot">_</span>
-            <span className="wm-win-dot">□</span>
+      <header className="wm-card p-5 space-y-1">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <h1 className="h2">Changelog: {roadmap.title}</h1>
+          <span className="wm-badge-accent font-mono-tech px-2 py-0.5 text-[10px] font-bold">
+            v{roadmap.version ?? 1}
           </span>
         </div>
-        <div className="wm-halftone p-4">
-          <div className="wm-surface p-3 space-y-1">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="h2">Changelog: {roadmap.title}</h1>
-              <span className="wm-odometer px-2 py-0.5 text-[10px] font-bold">
-                v{roadmap.version ?? 1}
-              </span>
-            </div>
-            <p className="text-xs text-[var(--wm-ink-muted)]">
-              History of community-proposed changes approved and merged into
-              this roadmap.
-            </p>
-          </div>
-        </div>
+        <p className="text-xs text-[var(--wm-ink-muted)]">
+          History of community-proposed changes approved and merged into this
+          roadmap.
+        </p>
       </header>
 
       <section className="wm-dashed-box p-4">
@@ -134,14 +123,14 @@ export default async function RoadmapChangelogPage({
                       Proposed by{" "}
                       <Link
                         href={`/u/${author}`}
-                        className="font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+                        className="font-bold text-[var(--wm-primary-soft-ink)] hover:underline"
                       >
                         @{author}
                       </Link>{" "}
                       · Approved by{" "}
                       <Link
                         href={`/u/${approver}`}
-                        className="font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+                        className="font-bold text-[var(--wm-primary-soft-ink)] hover:underline"
                       >
                         @{approver}
                       </Link>
@@ -150,7 +139,7 @@ export default async function RoadmapChangelogPage({
                     {entry.proposalId && (
                       <Link
                         href={`/roadmaps/${roadmap.slug}/proposals/${entry.proposalId.toString()}`}
-                        className="font-bold text-[var(--wm-cobalt-soft-ink)] underline underline-offset-4 hover:opacity-80"
+                        className="font-bold text-[var(--wm-primary-soft-ink)] underline underline-offset-4 hover:opacity-80"
                       >
                         View proposal →
                       </Link>

@@ -105,9 +105,11 @@ export default function ProposalForm({
 
   return (
     <div className="wm-window-white">
-      <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
-        <span>↙ Proposal Editor</span>
-        <span>CHANGE REQUEST</span>
+      <div className="wm-window-bar font-mono-tech flex items-center justify-between px-4 py-2 text-[11px] font-bold uppercase tracking-wider">
+        <span>Proposal Editor</span>
+        <span className="text-[10px] text-[var(--wm-ink-muted)]">
+          Change Request
+        </span>
       </div>
 
       <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4">

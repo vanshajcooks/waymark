@@ -101,11 +101,11 @@ export default async function ProposalDetailPage({
   const op = proposal.operation;
 
   return (
-    <div className="space-y-5 max-w-3xl">
+    <div className="mx-auto space-y-5 max-w-4xl">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <Link
           href={`/roadmaps/${roadmap.slug}/proposals`}
-          className="font-mono-tech text-xs font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+          className="font-mono-tech text-xs font-bold text-[var(--wm-primary-soft-ink)] hover:underline"
         >
           ← Back to Proposals
         </Link>
@@ -117,16 +117,8 @@ export default async function ProposalDetailPage({
         </Link>
       </div>
 
-      <header className="wm-window-white overflow-hidden">
-        <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
-          <span>PROPOSAL // BASE v{proposal.baseRoadmapVersion}</span>
-          <span aria-hidden className="flex items-center gap-1">
-            <span className="wm-win-dot">_</span>
-            <span className="wm-win-dot">□</span>
-          </span>
-        </div>
-        <div className="wm-halftone p-4">
-          <div className="wm-surface flex items-start justify-between gap-4 flex-wrap p-3.5">
+      <header className="wm-card p-5">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
             <div className="space-y-2 min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="wm-badge-cobalt font-mono-tech px-1.5 py-0.5 text-[9px] font-bold uppercase">
@@ -154,7 +146,7 @@ export default async function ProposalDetailPage({
                 Proposed by{" "}
                 <Link
                   href={`/u/${authorDoc?.username ?? "user"}`}
-                  className="font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+                  className="font-bold text-[var(--wm-primary-soft-ink)] hover:underline"
                 >
                   @{authorDoc?.username ?? "user"}
                 </Link>{" "}
@@ -181,7 +173,6 @@ export default async function ProposalDetailPage({
               )}
             </div>
           </div>
-        </div>
       </header>
 
       {/* Rationale */}
@@ -196,8 +187,8 @@ export default async function ProposalDetailPage({
 
       {/* Proposed Change Details */}
       <section className="wm-window-white overflow-hidden">
-        <div className="wm-window-bar font-mono-tech px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
-          ↙ Proposed Change Payload
+        <div className="wm-window-bar font-mono-tech px-4 py-2 text-[11px] font-bold uppercase tracking-wider">
+          Proposed Change Payload
         </div>
 
         <dl className="p-4 grid gap-3 text-sm">
@@ -256,7 +247,7 @@ export default async function ProposalDetailPage({
                     href={op.payload.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[var(--wm-cobalt-soft-ink)] underline underline-offset-4 hover:opacity-80"
+                    className="text-[var(--wm-primary-soft-ink)] underline underline-offset-4 hover:opacity-80"
                   >
                     {op.payload.url}
                   </a>
@@ -330,7 +321,7 @@ export default async function ProposalDetailPage({
               by{" "}
               <Link
                 href={`/u/${reviewerDoc.username}`}
-                className="font-bold text-[var(--wm-cobalt-soft-ink)] underline"
+                className="font-bold text-[var(--wm-primary-soft-ink)] underline"
               >
                 @{reviewerDoc.username}
               </Link>

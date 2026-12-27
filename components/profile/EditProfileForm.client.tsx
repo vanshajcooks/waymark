@@ -45,8 +45,8 @@ export default function EditProfileForm({
 
   return (
     <div className="wm-window-white max-w-lg">
-      <div className="wm-window-bar font-mono-tech px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
-        ↙ Edit Profile
+      <div className="wm-window-bar font-mono-tech px-4 py-2 text-[11px] font-bold uppercase tracking-wider">
+        Edit Profile
       </div>
 
       <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4">

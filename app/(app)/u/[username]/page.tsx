@@ -89,54 +89,43 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
     : null;
 
   return (
-    <div className="space-y-6 max-w-3xl">
-      <header className="wm-window-white overflow-hidden">
-        <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
-          <span>W:/u/{profileUser.username}</span>
-          <span aria-hidden className="flex items-center gap-1">
-            <span className="wm-win-dot">_</span>
-            <span className="wm-win-dot">□</span>
+    <div className="mx-auto space-y-6 max-w-4xl">
+      <header className="wm-card p-5 space-y-2">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <h1 className="h1">
+            {profileUser.displayName || profileUser.username}
+          </h1>
+          <span className="font-mono-tech text-xs text-[var(--wm-ink-muted)]">
+            @{profileUser.username}
           </span>
+          {profileUser.role === "admin" && (
+            <span className="wm-badge-accent font-mono-tech px-2 py-0.5 text-[10px] font-bold uppercase">
+              Admin
+            </span>
+          )}
         </div>
-        <div className="wm-halftone p-4">
-          <div className="wm-surface p-4 space-y-2">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="h1">
-                {profileUser.displayName || profileUser.username}
-              </h1>
-              <span className="font-mono-tech text-xs text-[var(--wm-ink-muted)]">
-                @{profileUser.username}
-              </span>
-              {profileUser.role === "admin" && (
-                <span className="wm-badge-accent font-mono-tech px-2 py-0.5 text-[10px] font-bold uppercase">
-                  Admin
-                </span>
-              )}
-            </div>
 
-            {profileUser.bio && (
-              <p className="text-sm text-[var(--wm-ink)] max-w-2xl">
-                {profileUser.bio}
-              </p>
-            )}
+        {profileUser.bio && (
+          <p className="text-sm text-[var(--wm-ink)] max-w-2xl">
+            {profileUser.bio}
+          </p>
+        )}
 
-            {joinedDate && (
-              <div className="flex items-center gap-4 flex-wrap">
-                <p className="font-mono-tech text-[11px] text-[var(--wm-ink-muted)]">
-                  Joined {joinedDate}
-                </p>
-                {viewer && !isOwner && (
-                  <ReportButton
-                    targetType="user"
-                    targetId={profileUser._id.toString()}
-                    canReport={true}
-                    label="Report user"
-                  />
-                )}
-              </div>
+        {joinedDate && (
+          <div className="flex items-center gap-4 flex-wrap">
+            <p className="font-mono-tech text-[11px] text-[var(--wm-ink-muted)]">
+              Joined {joinedDate}
+            </p>
+            {viewer && !isOwner && (
+              <ReportButton
+                targetType="user"
+                targetId={profileUser._id.toString()}
+                canReport={true}
+                label="Report user"
+              />
             )}
           </div>
-        </div>
+        )}
       </header>
 
       <section className="wm-dashed-box p-4 space-y-3">

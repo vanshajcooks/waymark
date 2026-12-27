@@ -113,7 +113,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <Link
           href={`/roadmaps/${roadmapDoc.slug}`}
-          className="font-mono-tech text-xs font-semibold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+          className="font-mono-tech text-xs font-semibold text-[var(--wm-primary-soft-ink)] hover:underline"
         >
           ← View roadmap
         </Link>
@@ -164,20 +164,18 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
         </div>
       </div>
 
-      <header className="wm-halftone border border-[var(--wm-border-soft)] p-4">
-        <div className="bg-[var(--wm-surface)] border border-[var(--wm-border-soft)] p-3 space-y-1">
-          <h1 className="h2">Manage: {roadmapDoc.title}</h1>
-          <p className="text-xs text-[var(--wm-ink-muted)]">
-            Edit details, steps, and resources. Steps and resources are archived
-            rather than deleted so learner progress is kept.
-          </p>
-        </div>
+      <header className="wm-card p-5 space-y-1">
+        <h1 className="h2">Manage: {roadmapDoc.title}</h1>
+        <p className="text-xs text-[var(--wm-ink-muted)]">
+          Edit details, steps, and resources. Steps and resources are archived
+          rather than deleted so learner progress is kept.
+        </p>
       </header>
 
       {/* Metadata */}
       <section className="wm-window-white">
-        <div className="wm-window-bar font-mono-tech px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
-          ↙ Roadmap Details
+        <div className="wm-window-bar font-mono-tech px-4 py-2 text-[11px] font-bold uppercase tracking-wider">
+          Roadmap Details
         </div>
 
         <form action={updateRoadmapMeta} className="p-4 sm:p-5 grid gap-3 max-w-lg">
@@ -716,7 +714,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                                   name="resourceId"
                                   value={res.id}
                                 />
-                                <button className="font-mono-tech text-[10px] font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline">
+                                <button className="font-mono-tech text-[10px] font-bold text-[var(--wm-primary-soft-ink)] hover:underline">
                                   Restore
                                 </button>
                               </form>
@@ -748,7 +746,7 @@ export default async function ManageRoadmapPage({ params }: ManagePageProps) {
                   <form action={restoreRoadmapStep}>
                     <input type="hidden" name="roadmapId" value={roadmapId} />
                     <input type="hidden" name="stepId" value={step.id} />
-                    <button className="font-mono-tech text-[10px] font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline">
+                    <button className="font-mono-tech text-[10px] font-bold text-[var(--wm-primary-soft-ink)] hover:underline">
                       Restore
                     </button>
                   </form>

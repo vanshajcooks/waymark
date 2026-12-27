@@ -39,9 +39,9 @@ export default function CreateRoadmapForm() {
 
   return (
     <div className="wm-window-white">
-      <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
-        <span>↙ New Draft Roadmap</span>
-        <span>DRAFT</span>
+      <div className="wm-window-bar font-mono-tech flex items-center justify-between px-4 py-2 text-[11px] font-bold uppercase tracking-wider">
+        <span>New Draft Roadmap</span>
+        <span className="wm-badge-amber px-1.5 py-0.5 text-[9px]">Draft</span>
       </div>
 
       <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4">
