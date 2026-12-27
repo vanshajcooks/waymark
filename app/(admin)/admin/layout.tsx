@@ -21,43 +21,41 @@ export default async function AdminLayout({
 
   return (
     <div className="min-h-screen text-[var(--wm-ink)]">
-      {/* Admin System Bar */}
-      <header className="sticky top-0 z-50">
-        <div className="wm-sysbar">
-          <div className="mx-auto flex h-10 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-2 text-[var(--wm-sysbar-ink)] shrink-0"
+      <header className="sticky top-0 z-50 border-b-[1.5px] border-[var(--wm-nav-border)] bg-[var(--wm-nav-bg)]">
+        <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/admin"
+            className="inline-flex items-center gap-2 text-[var(--wm-ink)] shrink-0"
+          >
+            <span
+              aria-hidden
+              className="grid h-6 w-6 place-items-center border-[1.5px] border-[var(--wm-border)] bg-[var(--wm-primary)] font-mono-tech text-xs font-extrabold text-[var(--wm-primary-ink)] shadow-[2px_2px_0_var(--wm-shadow-soft)]"
             >
-              <span
-                aria-hidden
-                className="inline-grid h-5 w-5 place-items-center border border-[var(--wm-sysbar-btn-border)] bg-[var(--wm-accent-top)] text-xs font-extrabold text-[#071911]"
-              >
-                *
-              </span>
-              <span className="font-mono-tech text-xs sm:text-sm font-bold tracking-widest uppercase">
-                waymark.os <span className="opacity-80">{"// admin"}</span>
-              </span>
+              W
+            </span>
+            <span className="font-mono-tech text-sm font-bold tracking-wider uppercase">
+              waymark <span className="text-[var(--wm-ink-muted)]">/ admin</span>
+            </span>
+          </Link>
+
+          <nav className="font-mono-tech flex items-center gap-2.5 text-[11px]">
+            <ThemeToggle />
+
+            <Link
+              href="/roadmaps"
+              className="wm-btn px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap"
+            >
+              View site
             </Link>
 
-            <nav className="font-mono-tech flex items-center gap-2.5 sm:gap-4 text-[11px] text-[var(--wm-sysbar-ink)]">
-              <ThemeToggle variant="sysbar" />
-
-              <Link
-                href="/roadmaps"
-                className="hover:underline transition whitespace-nowrap"
-              >
-                View site
-              </Link>
-
-              <SignOutButton className="border border-[var(--wm-sysbar-btn-border)] bg-[var(--wm-sysbar-btn-bg)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider hover:brightness-115 transition whitespace-nowrap" />
-            </nav>
-          </div>
+            <SignOutButton className="wm-btn px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap" />
+          </nav>
         </div>
       </header>
 
-      {/* Admin Content */}
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 py-6">
+        {children}
+      </main>
     </div>
   );
 }
