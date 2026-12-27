@@ -9,13 +9,13 @@ import CommentThread, {
 } from "../comments/CommentThread.client";
 
 const RESOURCE_TYPE_STYLES: Record<ResourceType, string> = {
-  article: "wm-badge-cobalt",
-  video: "wm-badge-danger",
+  article: "wm-badge-accent",
+  video: "wm-badge-primary",
   tool: "wm-badge-amber",
-  course: "wm-badge-cobalt",
+  course: "wm-badge-accent",
   book: "wm-badge-accent",
   repo: "wm-badge-neutral",
-  docs: "wm-badge-accent",
+  docs: "wm-badge-neutral",
 };
 
 interface Resource {
@@ -75,37 +75,37 @@ export default function TimelineItem({
   return (
     <article
       data-wm-step
-      className="wm-window-white overflow-hidden ui-transition hover:shadow-[4px_4px_0_var(--wm-shadow)]"
+      className="wm-card overflow-hidden ui-transition hover:shadow-[4px_4px_0_var(--wm-shadow)]"
     >
-      {/* Retro OS Step Header Bar */}
-      <div className="wm-window-bar font-mono-tech flex items-center justify-between gap-3 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider">
-        <h3 className="min-w-0 truncate">
-          {paddedIdx}. {step.title}
+      {/* Clean Step Header */}
+      <div className="wm-card-header font-mono-tech flex items-center justify-between gap-3 px-4 py-2 text-xs font-bold uppercase tracking-wider">
+        <h3 className="min-w-0 truncate text-[var(--wm-ink)]">
+          <span className="text-[var(--wm-primary)] mr-1.5">{paddedIdx}.</span>
+          {step.title}
         </h3>
-        <span className="flex items-center gap-2 shrink-0">
-          <span>
-            {isCompleted
-              ? `${completedCount}/${totalResources} DONE ✓`
-              : canTrackProgress && totalResources > 0
-                ? `${completedCount}/${totalResources} DONE`
-                : `${totalResources} RES`}
-          </span>
-          <span aria-hidden className="hidden sm:inline-flex items-center gap-0.5">
-            <span className="wm-win-dot">_</span>
-            <span className="wm-win-dot">□</span>
-          </span>
+        <span
+          className={`shrink-0 text-[10px] ${
+            isCompleted
+              ? "text-[var(--wm-accent-soft-ink)]"
+              : "text-[var(--wm-ink-muted)]"
+          }`}
+        >
+          {isCompleted
+            ? `${completedCount}/${totalResources} DONE`
+            : canTrackProgress && totalResources > 0
+              ? `${completedCount}/${totalResources} DONE`
+              : `${totalResources} RES`}
         </span>
       </div>
 
       {/* Step Body */}
-      <div className="p-3 sm:p-4 space-y-3">
+      <div className="p-4 space-y-3">
         {step.description && (
           <p className="text-xs sm:text-sm text-[var(--wm-ink-muted)]">
             {step.description}
           </p>
         )}
 
-        {/* Resources */}
         {step.resources.length > 0 && (
           <ul className="space-y-2">
             {step.resources.map((res) => {
@@ -114,7 +114,7 @@ export default function TimelineItem({
               return (
                 <li
                   key={res.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border border-[var(--wm-border-soft)] bg-[var(--wm-surface-alt)] px-3 py-2.5 hover:border-[var(--wm-cobalt-mid)] hover:bg-[var(--wm-surface)] transition"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border border-[var(--wm-border-soft)] bg-[var(--wm-surface-alt)] px-3.5 py-2.5 hover:border-[var(--wm-primary)] hover:bg-[var(--wm-surface)] transition"
                 >
                   <div className="flex items-start gap-2.5 min-w-0 flex-1">
                     {canTrackProgress && (
@@ -123,7 +123,7 @@ export default function TimelineItem({
                         checked={checked}
                         onChange={() => onToggleResource(res.id)}
                         aria-label={`Mark ${res.title} completed`}
-                        className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--wm-accent-mid)]"
+                        className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--wm-accent)]"
                       />
                     )}
 
@@ -160,7 +160,7 @@ export default function TimelineItem({
                             href={res.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-sm font-medium text-[var(--wm-ink)] hover:text-[var(--wm-cobalt-mid)] hover:underline break-words"
+                            className="text-sm font-medium text-[var(--wm-ink)] hover:text-[var(--wm-primary)] hover:underline break-words"
                           >
                             {res.title}
                           </a>
@@ -200,12 +200,12 @@ export default function TimelineItem({
         )}
       </div>
 
-      {/* Diagonal Hatch Step-Discussion Footer */}
-      <details className="border-t-[1.5px] border-[var(--wm-border)]">
-        <summary className="wm-hatch font-mono-tech cursor-pointer px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider hover:opacity-90">
+      {/* Expandable Step Discussion */}
+      <details className="border-t border-[var(--wm-border-soft)]">
+        <summary className="wm-hatch font-mono-tech cursor-pointer px-4 py-2 text-[10px] font-bold uppercase tracking-wider hover:opacity-90">
           Step discussion ({stepComments.length})
         </summary>
-        <div className="border-t border-dashed border-[var(--wm-border-soft)] bg-[var(--wm-surface)] p-3 sm:p-4">
+        <div className="border-t border-dashed border-[var(--wm-border-soft)] bg-[var(--wm-surface)] p-4">
           <CommentThread
             roadmapId={roadmapId}
             roadmapSlug={roadmapSlug}

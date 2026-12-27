@@ -184,7 +184,7 @@ export default function CommentThread({
         <p className="text-xs text-[var(--wm-ink-muted)]">
           <Link
             href="/login"
-            className="font-bold text-[var(--wm-cobalt-soft-ink)] underline underline-offset-4 hover:opacity-80"
+            className="font-bold text-[var(--wm-primary-soft-ink)] underline underline-offset-4 hover:opacity-80"
           >
             Sign in
           </Link>{" "}
@@ -217,7 +217,7 @@ export default function CommentThread({
                     <div className="flex items-center gap-2 flex-wrap text-xs">
                       <Link
                         href={`/u/${comment.authorUsername}`}
-                        className="font-mono-tech font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+                        className="font-mono-tech font-bold text-[var(--wm-primary-soft-ink)] hover:underline"
                       >
                         @{comment.authorUsername}
                       </Link>
@@ -251,7 +251,7 @@ export default function CommentThread({
                                 replyingTo === comment.id ? null : comment.id
                               )
                             }
-                            className="font-mono-tech text-[11px] font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+                            className="font-mono-tech text-[11px] font-bold text-[var(--wm-primary-soft-ink)] hover:underline"
                           >
                             Reply
                           </button>
@@ -302,7 +302,7 @@ export default function CommentThread({
                 {replyingTo === comment.id && currentUserId && (
                   <form
                     onSubmit={(e) => handlePost(e, comment.id)}
-                    className="pl-3 border-l-2 border-[var(--wm-cobalt-mid)] space-y-2"
+                    className="pl-3 border-l-2 border-[var(--wm-primary)] space-y-2"
                   >
                     <textarea
                       name="replyBody"
@@ -353,7 +353,7 @@ export default function CommentThread({
                             <div className="flex items-center gap-2 text-xs">
                               <Link
                                 href={`/u/${reply.authorUsername}`}
-                                className="font-mono-tech font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+                                className="font-mono-tech font-bold text-[var(--wm-primary-soft-ink)] hover:underline"
                               >
                                 @{reply.authorUsername}
                               </Link>
