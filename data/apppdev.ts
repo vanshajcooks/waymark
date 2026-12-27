@@ -5,7 +5,7 @@ export const appDevelopmentRoadmap = {
 
   steps: [
     /* =========================
-       PHASE 1 — PROGRAMMING BASICS
+       PHASE 1 - PROGRAMMING BASICS
     ========================== */
 
     {
@@ -23,7 +23,7 @@ export const appDevelopmentRoadmap = {
     },
 
     /* =========================
-       PHASE 2 — DART LANGUAGE
+       PHASE 2 - DART LANGUAGE
     ========================== */
 
     {
@@ -46,7 +46,7 @@ export const appDevelopmentRoadmap = {
     },
 
     /* =========================
-       PHASE 3 — FLUTTER FRAMEWORK
+       PHASE 3 - FLUTTER FRAMEWORK
     ========================== */
 
     {
@@ -68,7 +68,7 @@ export const appDevelopmentRoadmap = {
     },
 
     /* =========================
-       PHASE 4 — DEVICE FEATURES
+       PHASE 4 - DEVICE FEATURES
     ========================== */
 
     {
@@ -90,7 +90,7 @@ export const appDevelopmentRoadmap = {
     },
 
     /* =========================
-       PHASE 5 — DEPLOYMENT
+       PHASE 5 - DEPLOYMENT
     ========================== */
 
     {
@@ -112,7 +112,7 @@ export const appDevelopmentRoadmap = {
     },
 
     /* =========================
-       PHASE 6 — CROSS PLATFORM
+       PHASE 6 - CROSS PLATFORM
     ========================== */
 
     {

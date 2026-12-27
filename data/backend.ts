@@ -5,17 +5,17 @@ export const backendRoadmap = {
 
   steps: [
     /* =========================
-       PHASE 1 — FOUNDATIONS
+       PHASE 1 - FOUNDATIONS
     ========================== */
 
     {
-      title: "Backend Foundations — How the Web Works",
+      title: "Backend Foundations - How the Web Works",
       description:
-        "Understand how the internet works, backend vs frontend, and request–response flow.",
+        "Understand how the internet works, backend vs frontend, and request-response flow.",
 
       resources: [
         {
-          title: "Client–Server Model Explained",
+          title: "Client-Server Model Explained",
           type: "video",
           url: "https://youtu.be/tkfVQK6UxDI",
         },
@@ -62,7 +62,7 @@ export const backendRoadmap = {
     },
 
     /* =========================
-       PHASE 2 — JAVASCRIPT & NODE
+       PHASE 2 - JAVASCRIPT & NODE
     ========================== */
 
     {
@@ -104,11 +104,11 @@ export const backendRoadmap = {
     },
 
     /* =========================
-       PHASE 3 — EXPRESS & APIs
+       PHASE 3 - EXPRESS & APIs
     ========================== */
 
     {
-      title: "Express.js — Building APIs",
+      title: "Express.js - Building APIs",
       description:
         "Create REST APIs using Express and test them using Postman.",
 
@@ -132,11 +132,11 @@ export const backendRoadmap = {
     },
 
     /* =========================
-       PHASE 4 — DATABASES
+       PHASE 4 - DATABASES
     ========================== */
 
     {
-      title: "Databases — Core Concepts",
+      title: "Databases - Core Concepts",
       description: "Understand how databases work and why they are needed.",
 
       resources: [
@@ -173,7 +173,7 @@ export const backendRoadmap = {
     },
 
     /* =========================
-       PHASE 5 — AUTH & SECURITY
+       PHASE 5 - AUTH & SECURITY
     ========================== */
 
     {
@@ -196,7 +196,7 @@ export const backendRoadmap = {
     },
 
     /* =========================
-       PHASE 6 — ADVANCED BACKEND
+       PHASE 6 - ADVANCED BACKEND
     ========================== */
 
     {
@@ -218,7 +218,7 @@ export const backendRoadmap = {
     },
 
     /* =========================
-       PHASE 7 — DEPLOYMENT
+       PHASE 7 - DEPLOYMENT
     ========================== */
 
     {

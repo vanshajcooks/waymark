@@ -5,17 +5,17 @@ export const blockchainRoadmap = {
 
   steps: [
     /* =========================
-       PHASE 1 — BLOCKCHAIN BASICS
+       PHASE 1 - BLOCKCHAIN BASICS
     ========================== */
 
     {
-      title: "Blockchain Fundamentals — Core Concepts",
+      title: "Blockchain Fundamentals - Core Concepts",
       description:
         "Understand what blockchain is, how it works, and where it is used.",
 
       resources: [
         {
-          title: "Blockchain Basics (MIT – Gary Gensler)",
+          title: "Blockchain Basics (MIT - Gary Gensler)",
           type: "video",
           url: "https://ocw.mit.edu/courses/15-s12-blockchain-and-money-fall-2018/",
         },
@@ -47,22 +47,22 @@ export const blockchainRoadmap = {
     },
 
     /* =========================
-       PHASE 2 — SMART CONTRACTS
+       PHASE 2 - SMART CONTRACTS
     ========================== */
 
     {
-      title: "Solidity — Smart Contract Development",
+      title: "Solidity - Smart Contract Development",
       description:
         "Learn Solidity and build your first smart contracts on Ethereum.",
 
       resources: [
         {
-          title: "Cyfrin Updraft — Solidity Path",
+          title: "Cyfrin Updraft - Solidity Path",
           type: "tool",
           url: "https://updraft.cyfrin.io/",
         },
         {
-          title: "Solidity Crash Course — Patrick Collins",
+          title: "Solidity Crash Course - Patrick Collins",
           type: "video",
           url: "https://www.youtube.com/watch?v=gyMwXuJrbJQ",
         },
@@ -75,7 +75,7 @@ export const blockchainRoadmap = {
     },
 
     {
-      title: "Chainlink — Oracles & Automation",
+      title: "Chainlink - Oracles & Automation",
       description:
         "Connect smart contracts to real-world data using Chainlink.",
 
@@ -99,11 +99,11 @@ export const blockchainRoadmap = {
     },
 
     /* =========================
-       PHASE 3 — ZERO KNOWLEDGE & PYTHON
+       PHASE 3 - ZERO KNOWLEDGE & PYTHON
     ========================== */
 
     {
-      title: "Zero-Knowledge Proofs — Fundamentals",
+      title: "Zero-Knowledge Proofs - Fundamentals",
       description:
         "Understand the theory behind ZK proofs and privacy-preserving systems.",
 
@@ -122,7 +122,7 @@ export const blockchainRoadmap = {
     },
 
     {
-      title: "Python & Vyper — Alternative Smart Contracts",
+      title: "Python & Vyper - Alternative Smart Contracts",
       description: "Explore smart contracts written in Python using Vyper.",
 
       resources: [
@@ -140,11 +140,11 @@ export const blockchainRoadmap = {
     },
 
     /* =========================
-       PHASE 4 — WEB3 STACK
+       PHASE 4 - WEB3 STACK
     ========================== */
 
     {
-      title: "Web3 Stack — Frontend & Tooling",
+      title: "Web3 Stack - Frontend & Tooling",
       description: "Build decentralized applications using modern Web3 tools.",
 
       resources: [
@@ -186,11 +186,11 @@ export const blockchainRoadmap = {
     },
 
     /* =========================
-       PHASE 5 — SOLANA & RUST
+       PHASE 5 - SOLANA & RUST
     ========================== */
 
     {
-      title: "Rust — Programming Fundamentals",
+      title: "Rust - Programming Fundamentals",
       description: "Learn Rust basics and prepare for Solana development.",
 
       resources: [
@@ -208,7 +208,7 @@ export const blockchainRoadmap = {
     },
 
     {
-      title: "Solana — Blockchain Development",
+      title: "Solana - Blockchain Development",
       description:
         "Build fast, low-level blockchain programs using Rust on Solana.",
 
@@ -222,7 +222,7 @@ export const blockchainRoadmap = {
     },
 
     /* =========================
-       PHASE 6 — COMMUNITY & CONTINUOUS LEARNING
+       PHASE 6 - COMMUNITY & CONTINUOUS LEARNING
     ========================== */
 
     {

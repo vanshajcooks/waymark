@@ -5,11 +5,11 @@ export const cybersecurityRoadmap = {
 
   steps: [
     /* =========================
-       PHASE 1 — OPERATING SYSTEMS
+       PHASE 1 - OPERATING SYSTEMS
     ========================== */
 
     {
-      title: "Operating Systems — Linux Foundations",
+      title: "Operating Systems - Linux Foundations",
       description:
         "Learn how operating systems work, with a strong focus on Linux command line usage.",
 
@@ -20,7 +20,7 @@ export const cybersecurityRoadmap = {
           url: "https://linuxjourney.com/",
         },
         {
-          title: "How Linux Works — Brian Ward",
+          title: "How Linux Works - Brian Ward",
           type: "article",
           url: "https://nostarch.com/howlinuxworks3",
         },
@@ -33,7 +33,7 @@ export const cybersecurityRoadmap = {
     },
 
     {
-      title: "Operating Systems — Windows Basics (Optional)",
+      title: "Operating Systems - Windows Basics (Optional)",
       description:
         "Learn basic Windows administration concepts. Can be skipped initially.",
 
@@ -47,7 +47,7 @@ export const cybersecurityRoadmap = {
     },
 
     {
-      title: "Programming Foundations — C & C++ (Recommended)",
+      title: "Programming Foundations - C & C++ (Recommended)",
       description:
         "Understanding low-level programming helps immensely in security and exploits.",
 
@@ -71,11 +71,11 @@ export const cybersecurityRoadmap = {
     },
 
     /* =========================
-       PHASE 2 — NETWORKING
+       PHASE 2 - NETWORKING
     ========================== */
 
     {
-      title: "Networking — Fundamentals",
+      title: "Networking - Fundamentals",
       description:
         "Learn how computers communicate, which is essential for understanding attacks and defenses.",
 
@@ -86,7 +86,7 @@ export const cybersecurityRoadmap = {
           url: "https://gaia.cs.umass.edu/kurose_ross/index.php",
         },
         {
-          title: "Computer Networks — Tanenbaum",
+          title: "Computer Networks - Tanenbaum",
           type: "article",
           url: "https://www.pearson.com/en-us/subject-catalog/p/computer-networks/P200000006265",
         },
@@ -94,23 +94,23 @@ export const cybersecurityRoadmap = {
     },
 
     /* =========================
-       PHASE 3 — SECURITY FUNDAMENTALS
+       PHASE 3 - SECURITY FUNDAMENTALS
     ========================== */
 
     {
-      title: "Security Fundamentals — Core Concepts",
+      title: "Security Fundamentals - Core Concepts",
       description:
         "Learn how data is protected and how security principles work at a fundamental level.",
 
       resources: [
         {
           title:
-            "Computer Security: Principles and Practice — William Stallings",
+            "Computer Security: Principles and Practice - William Stallings",
           type: "article",
           url: "https://www.pearson.com/en-us/subject-catalog/p/computer-security/P200000003319",
         },
         {
-          title: "Serious Cryptography — Jean-Philippe Aumasson",
+          title: "Serious Cryptography - Jean-Philippe Aumasson",
           type: "article",
           url: "https://nostarch.com/seriouscrypto",
         },
@@ -118,7 +118,7 @@ export const cybersecurityRoadmap = {
     },
 
     {
-      title: "Security Fundamentals — Certification Path (Optional)",
+      title: "Security Fundamentals - Certification Path (Optional)",
       description:
         "Follow an entry-level certification path if you prefer structured learning.",
 
@@ -132,11 +132,11 @@ export const cybersecurityRoadmap = {
     },
 
     /* =========================
-       PHASE 4 — OFFENSIVE SECURITY
+       PHASE 4 - OFFENSIVE SECURITY
     ========================== */
 
     {
-      title: "Offensive Security — Hands-on Practice",
+      title: "Offensive Security - Hands-on Practice",
       description:
         "Apply concepts by practicing attacks in safe, legal environments.",
 
@@ -150,7 +150,7 @@ export const cybersecurityRoadmap = {
     },
 
     /* =========================
-       PHASE 5 — CONTINUOUS LEARNING
+       PHASE 5 - CONTINUOUS LEARNING
     ========================== */
 
     {

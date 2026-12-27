@@ -5,11 +5,11 @@ export const advancedUIAnimationRoadmap = {
 
   steps: [
     /* =========================
-       PHASE 1 — THREE.JS BASICS
+       PHASE 1 - THREE.JS BASICS
     ========================== */
 
     {
-      title: "Three.js — Introduction & Core Concepts",
+      title: "Three.js - Introduction & Core Concepts",
       description:
         "Learn how 3D rendering works in the browser using Three.js.",
 
@@ -28,7 +28,7 @@ export const advancedUIAnimationRoadmap = {
     },
 
     {
-      title: "Three.js — Implementation & Scene Building",
+      title: "Three.js - Implementation & Scene Building",
       description:
         "Understand scenes, cameras, lights, meshes, and rendering loops.",
 
@@ -47,11 +47,11 @@ export const advancedUIAnimationRoadmap = {
     },
 
     /* =========================
-       PHASE 2 — ADVANCED THREE.JS
+       PHASE 2 - ADVANCED THREE.JS
     ========================== */
 
     {
-      title: "Three.js — Exploring Advanced Features",
+      title: "Three.js - Exploring Advanced Features",
       description:
         "Explore shaders, textures, loaders, and advanced 3D effects.",
 
@@ -70,11 +70,11 @@ export const advancedUIAnimationRoadmap = {
     },
 
     /* =========================
-       PHASE 3 — GSAP ANIMATION
+       PHASE 3 - GSAP ANIMATION
     ========================== */
 
     {
-      title: "GSAP — Animation Fundamentals",
+      title: "GSAP - Animation Fundamentals",
       description: "Learn how GSAP works and how to create smooth animations.",
 
       resources: [
@@ -92,7 +92,7 @@ export const advancedUIAnimationRoadmap = {
     },
 
     {
-      title: "GSAP — Advanced Animations & Timelines",
+      title: "GSAP - Advanced Animations & Timelines",
       description:
         "Build complex timelines and advanced interactive animations.",
 
@@ -106,11 +106,11 @@ export const advancedUIAnimationRoadmap = {
     },
 
     /* =========================
-       PHASE 4 — REACT + ANIMATION
+       PHASE 4 - REACT + ANIMATION
     ========================== */
 
     {
-      title: "React — Core Concepts (Animation Ready)",
+      title: "React - Core Concepts (Animation Ready)",
       description:
         "Understand React fundamentals with an animation-focused mindset.",
 
@@ -129,7 +129,7 @@ export const advancedUIAnimationRoadmap = {
     },
 
     {
-      title: "React — Animations & Project Development",
+      title: "React - Animations & Project Development",
       description: "Build real React projects using animation libraries.",
 
       resources: [
@@ -147,11 +147,11 @@ export const advancedUIAnimationRoadmap = {
     },
 
     /* =========================
-       PHASE 5 — FINAL EXPLORATION
+       PHASE 5 - FINAL EXPLORATION
     ========================== */
 
     {
-      title: "Creative Development — Exploration & Practice",
+      title: "Creative Development - Exploration & Practice",
       description:
         "Experiment with creative UI, 3D scenes, and animation-heavy layouts.",
 

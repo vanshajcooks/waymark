@@ -5,7 +5,7 @@ export const frontendRoadmap = {
 
   steps: [
     {
-      title: "HTML Foundations — Basics & Structure",
+      title: "HTML Foundations - Basics & Structure",
       description:
         "Learn what HTML is, how web pages are structured, and how browsers read HTML.",
 
@@ -29,7 +29,7 @@ export const frontendRoadmap = {
     },
 
     {
-      title: "HTML Foundations — Semantic HTML",
+      title: "HTML Foundations - Semantic HTML",
       description:
         "Use semantic tags to create meaningful, accessible page layouts.",
 
@@ -43,7 +43,7 @@ export const frontendRoadmap = {
     },
 
     {
-      title: "HTML Foundations — Forms & Accessibility",
+      title: "HTML Foundations - Forms & Accessibility",
       description:
         "Learn how to create forms and write accessible, keyboard-friendly HTML.",
 
@@ -67,7 +67,7 @@ export const frontendRoadmap = {
     },
 
     {
-      title: "CSS Fundamentals — Styling Basics",
+      title: "CSS Fundamentals - Styling Basics",
       description:
         "Learn how CSS works and how to style text, colors, and layouts.",
 
@@ -86,7 +86,7 @@ export const frontendRoadmap = {
     },
 
     {
-      title: "CSS Layout — Box Model & Positioning",
+      title: "CSS Layout - Box Model & Positioning",
       description:
         "Understand spacing, positioning, and how elements flow on a page.",
 
@@ -105,7 +105,7 @@ export const frontendRoadmap = {
     },
 
     {
-      title: "CSS Layout — Flexbox",
+      title: "CSS Layout - Flexbox",
       description: "Master modern layouts using Flexbox.",
 
       resources: [
@@ -128,7 +128,7 @@ export const frontendRoadmap = {
     },
 
     {
-      title: "CSS Layout — Grid & Responsive Design",
+      title: "CSS Layout - Grid & Responsive Design",
       description: "Build responsive layouts that adapt to all screen sizes.",
 
       resources: [
@@ -146,7 +146,7 @@ export const frontendRoadmap = {
     },
 
     {
-      title: "JavaScript Fundamentals — Core Language",
+      title: "JavaScript Fundamentals - Core Language",
       description: "Learn variables, data types, functions, and control flow.",
 
       resources: [
@@ -241,7 +241,7 @@ export const frontendRoadmap = {
     },
 
     {
-      title: "Version Control — Git & GitHub",
+      title: "Version Control - Git & GitHub",
       description: "Learn Git, GitHub, and collaborative workflows.",
 
       resources: [

@@ -5,11 +5,11 @@ export const aiMlRoadmap = {
 
   steps: [
     /* =========================
-       PHASE 1 — PYTHON FOUNDATIONS
+       PHASE 1 - PYTHON FOUNDATIONS
     ========================== */
 
     {
-      title: "Python Foundations — Core Syntax",
+      title: "Python Foundations - Core Syntax",
       description:
         "Learn Python basics required for data science and machine learning.",
 
@@ -28,7 +28,7 @@ export const aiMlRoadmap = {
     },
 
     {
-      title: "Python for Data — Pandas",
+      title: "Python for Data - Pandas",
       description:
         "Work with structured data using Pandas for analysis and preprocessing.",
 
@@ -47,7 +47,7 @@ export const aiMlRoadmap = {
     },
 
     {
-      title: "Data Visualization — Matplotlib & Seaborn",
+      title: "Data Visualization - Matplotlib & Seaborn",
       description: "Visualize datasets using charts and statistical plots.",
 
       resources: [
@@ -79,7 +79,7 @@ export const aiMlRoadmap = {
     },
 
     /* =========================
-       PHASE 2 — MACHINE LEARNING
+       PHASE 2 - MACHINE LEARNING
     ========================== */
 
     {
@@ -94,7 +94,7 @@ export const aiMlRoadmap = {
           url: "https://www.youtube.com/playlist?list=PLZoTAELRMXVPBTrWtJkn3wWQxZkmTXGwe",
         },
         {
-          title: "Kaggle — Practice Datasets",
+          title: "Kaggle - Practice Datasets",
           type: "tool",
           url: "https://www.kaggle.com",
         },
@@ -141,7 +141,7 @@ export const aiMlRoadmap = {
     },
 
     /* =========================
-       PHASE 3 — DEEP LEARNING
+       PHASE 3 - DEEP LEARNING
     ========================== */
 
     {
@@ -158,7 +158,7 @@ export const aiMlRoadmap = {
     },
 
     {
-      title: "Neural Networks — MNIST",
+      title: "Neural Networks - MNIST",
       description: "Train your first neural network on handwritten digits.",
 
       resources: [
@@ -176,7 +176,7 @@ export const aiMlRoadmap = {
 
       resources: [
         {
-          title: "CNN — Sign Language Project",
+          title: "CNN - Sign Language Project",
           type: "tool",
           url: "https://colab.research.google.com/drive/1Oj8Dsq5ES7IlnL9DEGoYRkYQwURX-1aH",
         },
@@ -197,7 +197,7 @@ export const aiMlRoadmap = {
     },
 
     /* =========================
-       PHASE 4 — NLP
+       PHASE 4 - NLP
     ========================== */
 
     {
