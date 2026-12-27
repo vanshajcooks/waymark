@@ -48,7 +48,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
      <div className="mb-6">
        <a
          href="/admin"
-         className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-200 transition"
+         className="font-mono-tech text-xs font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
        >
          ← Back to Admin
        </a>
@@ -56,14 +56,14 @@ export default async function EditRoadmapPage({ params }: PageProps) {
 
      <header className="space-y-2">
        <h1 className="text-2xl font-semibold tracking-tight">Edit Roadmap</h1>
-       <p className="text-sm text-neutral-400">
+       <p className="text-sm text-[var(--wm-ink-muted)]">
          Manage roadmap details, steps, and resources.
        </p>
      </header>
 
      {/* Roadmap Info */}
-     <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 space-y-4">
-       <h2 className="text-sm font-medium text-neutral-200">
+     <section className="wm-window-white p-6 space-y-4">
+       <h2 className="font-mono-tech text-xs font-bold uppercase tracking-wider text-[var(--wm-ink)]">
          Roadmap information
        </h2>
 
@@ -74,7 +74,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
            type="text"
            name="title"
            defaultValue={roadmap.title}
-           className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:outline-none focus:border-neutral-600"
+           className="wm-input px-3 py-2 text-sm"
            required
          />
 
@@ -82,7 +82,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
            type="text"
            name="domain"
            defaultValue={roadmap.domain}
-           className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:outline-none focus:border-neutral-600"
+           className="wm-input px-3 py-2 text-sm"
            required
          />
 
@@ -90,13 +90,13 @@ export default async function EditRoadmapPage({ params }: PageProps) {
            type="text"
            name="slug"
            defaultValue={roadmap.slug}
-           className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:outline-none focus:border-neutral-600"
+           className="wm-input px-3 py-2 text-sm"
            required
          />
 
          <button
            type="submit"
-           className="mt-2 w-fit rounded bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-white transition"
+           className="wm-btn-primary font-mono-tech mt-2 w-fit px-4 py-2 text-xs font-bold uppercase"
          >
            Save changes
          </button>
@@ -106,13 +106,13 @@ export default async function EditRoadmapPage({ params }: PageProps) {
      {/* Steps */}
      <section className="space-y-6">
        <div className="flex items-center justify-between">
-         <h2 className="text-sm font-medium text-neutral-200">Steps</h2>
+         <h2 className="font-mono-tech text-xs font-bold uppercase tracking-wider text-[var(--wm-ink)]">Steps</h2>
        </div>
 
        {/* Add Step */}
        <form
          action={addStep}
-         className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 grid gap-3 max-w-md"
+         className="wm-window-white p-6 grid gap-3 max-w-md"
        >
          <input type="hidden" name="roadmapId" value={roadmap._id.toString()} />
 
@@ -120,7 +120,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
            type="text"
            name="title"
            placeholder="Step title"
-           className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+           className="wm-input px-3 py-2 text-sm"
            required
          />
 
@@ -128,12 +128,12 @@ export default async function EditRoadmapPage({ params }: PageProps) {
            name="description"
            placeholder="Short description (optional)"
            rows={3}
-           className="rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+           className="wm-input px-3 py-2 text-sm"
          />
 
          <button
            type="submit"
-           className="mt-1 w-fit rounded bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-white transition"
+           className="wm-btn-primary font-mono-tech mt-1 w-fit px-4 py-2 text-xs font-bold uppercase"
          >
            Add step
          </button>
@@ -155,7 +155,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
            }) => (
            <div
              key={step._id.toString()}
-             className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 space-y-4"
+             className="wm-window-white p-6 space-y-4"
            >
              {/* Step Header */}
              <div className="flex items-start justify-between gap-6">
@@ -175,7 +175,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
                    type="text"
                    name="title"
                    defaultValue={step.title}
-                   className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:outline-none focus:border-neutral-600"
+                   className="wm-input w-full px-3 py-2 text-sm"
                    required
                  />
 
@@ -183,12 +183,12 @@ export default async function EditRoadmapPage({ params }: PageProps) {
                    name="description"
                    defaultValue={step.description}
                    rows={2}
-                   className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm focus:outline-none focus:border-neutral-600"
+                   className="wm-input w-full px-3 py-2 text-sm"
                  />
 
                  <button
                    type="submit"
-                   className="text-xs text-neutral-300 hover:text-white transition"
+                   className="wm-btn-chrome font-mono-tech px-2.5 py-1 text-xs font-bold uppercase"
                  >
                    Save step
                  </button>
@@ -206,7 +206,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
                      );
                    }}
                  >
-                   <button className="text-neutral-400 hover:text-white">
+                   <button className="wm-btn-chrome px-2 py-0.5 text-xs">
                      ↑
                    </button>
                  </form>
@@ -221,7 +221,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
                      );
                    }}
                  >
-                   <button className="text-neutral-400 hover:text-white">
+                   <button className="wm-btn-chrome px-2 py-0.5 text-xs">
                      ↓
                    </button>
                  </form>
@@ -237,7 +237,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
                      name="stepId"
                      value={step._id.toString()}
                    />
-                   <button className="text-neutral-500 hover:text-red-400 transition">
+                   <button className="font-mono-tech text-xs text-[var(--wm-danger-ink)] hover:underline transition">
                      Delete
                    </button>
                  </form>
@@ -274,26 +274,26 @@ export default async function EditRoadmapPage({ params }: PageProps) {
                      <input
                        name="title"
                        defaultValue={res.title}
-                       className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1 text-xs"
+                       className="wm-input px-2 py-1 text-xs"
                      />
 
                      <input
                        name="url"
                        defaultValue={res.url}
-                       className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1 text-xs"
+                       className="wm-input px-2 py-1 text-xs"
                      />
 
                      <select
                        name="type"
                        defaultValue={res.type}
-                       className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1 text-xs"
+                       className="wm-input px-2 py-1 text-xs"
                      >
                        <option value="article">Article</option>
                        <option value="video">Video</option>
                        <option value="tool">Tool</option>
                      </select>
 
-                     <button className="text-xs text-neutral-300 hover:text-white">
+                     <button className="wm-btn-chrome font-mono-tech px-2.5 py-1 text-xs font-bold uppercase">
                        Save
                      </button>
                    </form>
@@ -310,7 +310,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
                          );
                        }}
                      >
-                       <button className="text-neutral-400 hover:text-white">
+                       <button className="wm-btn-chrome px-2 py-0.5 text-xs">
                          ↑
                        </button>
                      </form>
@@ -326,7 +326,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
                          );
                        }}
                      >
-                       <button className="text-neutral-400 hover:text-white">
+                       <button className="wm-btn-chrome px-2 py-0.5 text-xs">
                          ↓
                        </button>
                      </form>
@@ -347,7 +347,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
                          name="resourceId"
                          value={res._id?.toString()}
                        />
-                       <button className="text-neutral-500 hover:text-red-400">
+                       <button className="font-mono-tech text-xs text-[var(--wm-danger-ink)] hover:underline">
                          Delete
                        </button>
                      </form>
@@ -374,18 +374,18 @@ export default async function EditRoadmapPage({ params }: PageProps) {
                  <input
                    name="title"
                    placeholder="Title"
-                   className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1 text-xs"
+                   className="wm-input px-2 py-1 text-xs"
                    required
                  />
                  <input
                    name="url"
                    placeholder="URL"
-                   className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1 text-xs"
+                   className="wm-input px-2 py-1 text-xs"
                    required
                  />
                  <select
                    name="type"
-                   className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1 text-xs"
+                   className="wm-input px-2 py-1 text-xs"
                    required
                  >
                    <option value="">Type</option>
@@ -394,7 +394,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
                    <option value="tool">Tool</option>
                  </select>
 
-                 <button className="text-xs text-neutral-300 hover:text-white">
+                 <button className="wm-btn-chrome font-mono-tech px-2.5 py-1 text-xs font-bold uppercase">
                    Add
                  </button>
                </form>

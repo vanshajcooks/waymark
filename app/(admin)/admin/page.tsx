@@ -67,24 +67,29 @@ export default async function AdminPage() {
   }));
 
   return (
-    <div className="space-y-10 sm:space-y-12">
-      {/* Header */}
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Roadmaps</h1>
-        <p className="text-sm text-neutral-400">
-          Create, edit, and manage learning roadmaps.
-        </p>
+    <div className="space-y-8">
+      <header className="wm-halftone border border-[var(--wm-border-soft)] p-4">
+        <div className="bg-[var(--wm-surface)] border border-[var(--wm-border-soft)] p-3 space-y-1">
+          <h1 className="h2">Waymark Admin Console</h1>
+          <p className="text-xs text-[var(--wm-ink-muted)]">
+            Manage roadmaps, reset user passwords, and triage spam/abuse
+            reports.
+          </p>
+        </div>
       </header>
 
       {/* Create Roadmap */}
-      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 sm:p-6 space-y-4">
-        <h2 className="text-sm font-medium text-neutral-200">
-          Create new roadmap
-        </h2>
+      <section className="wm-window-white">
+        <div className="wm-window-bar font-mono-tech px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
+          ↙ Create New Roadmap
+        </div>
 
-        <form action={createRoadmap} className="grid gap-3 max-w-md">
+        <form action={createRoadmap} className="p-4 sm:p-5 grid gap-3 max-w-md">
           <div className="space-y-1">
-            <label htmlFor="admin-rm-title" className="text-xs text-neutral-400">
+            <label
+              htmlFor="admin-rm-title"
+              className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]"
+            >
               Title
             </label>
             <input
@@ -92,13 +97,16 @@ export default async function AdminPage() {
               type="text"
               name="title"
               placeholder="Roadmap title"
-              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+              className="wm-input w-full px-3 py-1.5 text-sm"
               required
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="admin-rm-slug" className="text-xs text-neutral-400">
+            <label
+              htmlFor="admin-rm-slug"
+              className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]"
+            >
               Slug
             </label>
             <input
@@ -106,13 +114,16 @@ export default async function AdminPage() {
               type="text"
               name="slug"
               placeholder="Slug (e.g. web-development)"
-              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+              className="wm-input w-full px-3 py-1.5 text-sm"
               required
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="admin-rm-domain" className="text-xs text-neutral-400">
+            <label
+              htmlFor="admin-rm-domain"
+              className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]"
+            >
               Domain
             </label>
             <input
@@ -120,59 +131,59 @@ export default async function AdminPage() {
               type="text"
               name="domain"
               placeholder="Domain (e.g. Web Development)"
-              className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+              className="wm-input w-full px-3 py-1.5 text-sm"
               required
             />
           </div>
 
           <button
             type="submit"
-            className="mt-2 w-fit rounded bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-white transition"
+            className="wm-btn-primary font-mono-tech mt-1 w-fit px-4 py-1.5 text-[11px] font-bold uppercase"
           >
-            Create roadmap
+            + Create roadmap
           </button>
         </form>
       </section>
 
-      {/* Existing Roadmaps — Mobile Cards (< md) */}
-      <section className="space-y-3 md:hidden">
-        <h2 className="text-sm font-medium text-neutral-300">
-          All roadmaps ({roadmapItems.length})
+      {/* Existing Roadmaps - Mobile Cards (< md) */}
+      <section className="wm-dashed-box p-4 space-y-3 md:hidden">
+        <h2 className="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[var(--wm-ink)]">
+          :: All Roadmaps ({roadmapItems.length})
         </h2>
 
         {roadmapItems.length === 0 ? (
-          <div className="rounded-lg border border-neutral-800 p-4 text-sm text-neutral-500">
+          <div className="border border-dashed border-[var(--wm-border-soft)] bg-[var(--wm-surface)] p-4 text-sm text-[var(--wm-ink-muted)]">
             No roadmaps found.
           </div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-2.5">
             {roadmapItems.map((roadmap) => (
               <li
                 key={roadmap.id}
-                className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-4 space-y-3"
+                className="wm-window-white p-3.5 space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-medium text-neutral-100 break-words">
+                    <p className="font-bold text-sm text-[var(--wm-ink)] break-words">
                       {roadmap.title}
                     </p>
-                    <p className="text-xs text-neutral-400">
+                    <p className="font-mono-tech text-[10px] text-[var(--wm-ink-muted)]">
                       {roadmap.domain} · /{roadmap.slug}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full border border-neutral-700 bg-neutral-950 px-2.5 py-0.5 text-[11px] capitalize text-neutral-300">
+                  <span className="wm-badge-cobalt font-mono-tech shrink-0 px-2 py-0.5 text-[9px] font-bold uppercase">
                     {roadmap.status}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-neutral-800 pt-2.5 text-xs">
-                  <span className="text-neutral-400">
+                <div className="flex items-center justify-between border-t border-dashed border-[var(--wm-border-soft)] pt-2 text-xs">
+                  <span className="font-mono-tech text-[11px] text-[var(--wm-ink-muted)]">
                     {roadmap.stepCount} steps
                   </span>
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3">
                     <Link
                       href={`/roadmaps/${roadmap.slug}/manage`}
-                      className="font-medium text-neutral-200 hover:text-white transition"
+                      className="font-mono-tech text-[11px] font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
                     >
                       Manage
                     </Link>
@@ -184,7 +195,7 @@ export default async function AdminPage() {
                       />
                       <button
                         type="submit"
-                        className="text-neutral-400 hover:text-amber-400 transition"
+                        className="font-mono-tech text-[11px] font-semibold text-[var(--wm-amber-ink)] hover:underline"
                       >
                         Archive
                       </button>
@@ -197,19 +208,22 @@ export default async function AdminPage() {
         )}
       </section>
 
-      {/* Existing Roadmaps — Desktop Table (>= md) */}
-      <section className="hidden md:block rounded-lg border border-neutral-800 overflow-hidden">
+      {/* Existing Roadmaps - Desktop Table (>= md) */}
+      <section className="hidden md:block wm-window-white overflow-hidden">
+        <div className="wm-window-bar font-mono-tech px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
+          ↙ All Roadmaps ({roadmapItems.length})
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-neutral-900 text-neutral-400">
+            <thead className="bg-[var(--wm-surface-alt)] font-mono-tech text-[10px] uppercase tracking-wider text-[var(--wm-ink-muted)] border-b border-[var(--wm-border-soft)]">
               <tr>
-                <th className="px-4 py-3 text-left font-medium">Title</th>
-                <th className="px-4 py-3 text-left font-medium">Domain</th>
-                <th className="px-4 py-3 text-left font-medium">Slug</th>
-                <th className="px-4 py-3 text-left font-medium">Status</th>
-                <th className="px-4 py-3 text-left font-medium">Steps</th>
-                <th className="px-4 py-3 text-left font-medium">Manage</th>
-                <th className="px-4 py-3 text-left font-medium">Archive</th>
+                <th className="px-4 py-2.5 text-left font-bold">Title</th>
+                <th className="px-4 py-2.5 text-left font-bold">Domain</th>
+                <th className="px-4 py-2.5 text-left font-bold">Slug</th>
+                <th className="px-4 py-2.5 text-left font-bold">Status</th>
+                <th className="px-4 py-2.5 text-left font-bold">Steps</th>
+                <th className="px-4 py-2.5 text-left font-bold">Manage</th>
+                <th className="px-4 py-2.5 text-left font-bold">Archive</th>
               </tr>
             </thead>
 
@@ -217,28 +231,32 @@ export default async function AdminPage() {
               {roadmapItems.map((roadmap) => (
                 <tr
                   key={roadmap.id}
-                  className="border-t border-neutral-800 hover:bg-neutral-900/50 transition"
+                  className="border-t border-[var(--wm-border-soft)] hover:bg-[var(--wm-surface-alt)] transition"
                 >
-                  <td className="px-4 py-3 font-medium">{roadmap.title}</td>
-                  <td className="px-4 py-3 text-neutral-300">
+                  <td className="px-4 py-2.5 font-semibold text-[var(--wm-ink)]">
+                    {roadmap.title}
+                  </td>
+                  <td className="px-4 py-2.5 text-xs text-[var(--wm-ink-muted)]">
                     {roadmap.domain}
                   </td>
-                  <td className="px-4 py-3 text-neutral-500">{roadmap.slug}</td>
-                  <td className="px-4 py-3 text-xs capitalize text-neutral-400">
+                  <td className="px-4 py-2.5 font-mono-tech text-xs text-[var(--wm-ink-muted)]">
+                    {roadmap.slug}
+                  </td>
+                  <td className="px-4 py-2.5 font-mono-tech text-[10px] uppercase font-bold text-[var(--wm-cobalt-soft-ink)]">
                     {roadmap.status}
                   </td>
-                  <td className="px-4 py-3 text-neutral-400">
+                  <td className="px-4 py-2.5 font-mono-tech text-xs text-[var(--wm-ink-muted)]">
                     {roadmap.stepCount}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2.5">
                     <Link
                       href={`/roadmaps/${roadmap.slug}/manage`}
-                      className="text-neutral-300 hover:text-white transition"
+                      className="font-mono-tech text-xs font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
                     >
                       Manage
                     </Link>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2.5">
                     <form action={deleteRoadmap}>
                       <input
                         type="hidden"
@@ -247,7 +265,7 @@ export default async function AdminPage() {
                       />
                       <button
                         type="submit"
-                        className="text-neutral-500 hover:text-amber-400 transition"
+                        className="font-mono-tech text-xs font-semibold text-[var(--wm-amber-ink)] hover:underline"
                       >
                         Archive
                       </button>
@@ -260,17 +278,17 @@ export default async function AdminPage() {
         </div>
 
         {roadmapItems.length === 0 && (
-          <div className="p-4 text-sm text-neutral-500">No roadmaps found.</div>
+          <div className="p-4 text-sm text-[var(--wm-ink-muted)]">No roadmaps found.</div>
         )}
       </section>
 
       {/* Admin Password Reset */}
-      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 sm:p-6 space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-sm font-medium text-neutral-200">
-            Reset user password
+      <section className="wm-teal-card p-4 sm:p-5 space-y-4">
+        <div className="space-y-1 border-b border-dashed border-[var(--wm-border-soft)] pb-2">
+          <h2 className="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[var(--wm-ink)]">
+            :: Reset User Password
           </h2>
-          <p className="text-xs text-neutral-400">
+          <p className="text-xs text-[var(--wm-ink-muted)]">
             Sets a new password and immediately invalidates all active sessions
             for the selected user.
           </p>
@@ -280,47 +298,47 @@ export default async function AdminPage() {
       </section>
 
       {/* Global Spam & Abuse Reports Queue */}
-      <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 sm:p-6 space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-sm font-medium text-neutral-200">
-            Spam &amp; abuse reports ({openReports.length})
+      <section className="wm-dashed-box p-4 sm:p-5 space-y-3">
+        <div className="space-y-0.5 border-b border-dashed border-[var(--wm-border-soft)] pb-2">
+          <h2 className="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[var(--wm-ink)]">
+            :: Spam &amp; Abuse Reports ({openReports.length})
           </h2>
-          <p className="text-xs text-neutral-400">
+          <p className="text-xs text-[var(--wm-ink-muted)]">
             Open user reports across roadmaps, proposals, comments, and
             profiles.
           </p>
         </div>
 
         {openReports.length === 0 ? (
-          <p className="text-xs text-neutral-500">No open reports.</p>
+          <p className="text-xs text-[var(--wm-ink-muted)]">No open reports.</p>
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-2.5">
             {openReports.map((report) => {
               const reporter =
                 userNameMap.get(report.reporterId.toString()) ?? "user";
               return (
                 <li
                   key={report._id.toString()}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded border border-neutral-800 bg-neutral-950 p-3 text-xs"
+                  className="wm-badge-danger flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 text-xs"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="rounded border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[10px] uppercase text-red-300">
+                      <span className="wm-badge-danger font-mono-tech px-1.5 py-0.5 text-[9px] font-bold uppercase">
                         {report.reason}
                       </span>
-                      <span className="rounded border border-neutral-700 bg-neutral-900 px-2 py-0.5 text-[10px] uppercase text-neutral-300">
+                      <span className="wm-badge-cobalt font-mono-tech px-1.5 py-0.5 text-[9px] font-bold uppercase">
                         {report.targetType}
                       </span>
-                      <span className="text-neutral-400 break-all">
+                      <span className="font-mono-tech text-[10px] text-[var(--wm-ink-muted)] break-all">
                         ID: {report.targetId}
                       </span>
                     </div>
                     {report.note && (
-                      <p className="text-neutral-200 break-words">
+                      <p className="text-[var(--wm-ink)] break-words">
                         {report.note}
                       </p>
                     )}
-                    <p className="text-neutral-500">
+                    <p className="font-mono-tech text-[10px] text-[var(--wm-ink-muted)]">
                       Reported by @{reporter} ·{" "}
                       {new Date(report.createdAt).toLocaleDateString("en-US")}
                     </p>
@@ -336,7 +354,7 @@ export default async function AdminPage() {
                       <input type="hidden" name="resolution" value="resolved" />
                       <button
                         type="submit"
-                        className="rounded border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs text-emerald-300 hover:bg-emerald-500/25 transition"
+                        className="wm-btn-primary font-mono-tech px-2.5 py-1 text-[10px] font-bold uppercase"
                       >
                         Resolve
                       </button>
@@ -354,7 +372,7 @@ export default async function AdminPage() {
                       />
                       <button
                         type="submit"
-                        className="rounded border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-300 hover:text-white transition"
+                        className="wm-btn-chrome font-mono-tech px-2.5 py-1 text-[10px] font-bold uppercase"
                       >
                         Dismiss
                       </button>

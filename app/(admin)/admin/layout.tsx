@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getAuthenticatedDbUser } from "../../../lib/auth-guards";
 import SignOutButton from "../../../components/auth/SignOutButton.client";
+import ThemeToggle from "../../../components/theme/ThemeToggle.client";
 
 export default async function AdminLayout({
   children,
@@ -19,35 +20,44 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100">
-      {/* Admin Header */}
-      <header className="sticky top-0 z-50 border-b border-neutral-800 bg-neutral-950/80 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          {/* Left: Admin title */}
-          <div className="flex items-center gap-3 shrink-0">
-            <Link href="/admin" className="text-sm font-semibold tracking-wide">
-              MLSC <span className="text-neutral-400">Admin</span>
-            </Link>
-          </div>
-
-          {/* Right: Actions */}
-          <nav className="flex items-center gap-4 sm:gap-6 text-sm text-neutral-400">
+    <div className="min-h-screen text-[var(--wm-ink)]">
+      {/* Admin System Bar */}
+      <header className="sticky top-0 z-50">
+        <div className="wm-sysbar">
+          <div className="mx-auto flex h-10 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
             <Link
-              href="/roadmaps"
-              className="hover:text-neutral-200 transition whitespace-nowrap"
+              href="/admin"
+              className="inline-flex items-center gap-2 text-[var(--wm-sysbar-ink)] shrink-0"
             >
-              View site
+              <span
+                aria-hidden
+                className="inline-grid h-5 w-5 place-items-center border border-[var(--wm-sysbar-btn-border)] bg-[var(--wm-accent-top)] text-xs font-extrabold text-[#071911]"
+              >
+                *
+              </span>
+              <span className="font-mono-tech text-xs sm:text-sm font-bold tracking-widest uppercase">
+                waymark.os <span className="opacity-80">{"// admin"}</span>
+              </span>
             </Link>
 
-            <SignOutButton className="hover:text-neutral-200 transition whitespace-nowrap" />
-          </nav>
+            <nav className="font-mono-tech flex items-center gap-2.5 sm:gap-4 text-[11px] text-[var(--wm-sysbar-ink)]">
+              <ThemeToggle variant="sysbar" />
+
+              <Link
+                href="/roadmaps"
+                className="hover:underline transition whitespace-nowrap"
+              >
+                View site
+              </Link>
+
+              <SignOutButton className="border border-[var(--wm-sysbar-btn-border)] bg-[var(--wm-sysbar-btn-bg)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider hover:brightness-115 transition whitespace-nowrap" />
+            </nav>
+          </div>
         </div>
       </header>
 
       {/* Admin Content */}
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10">
-        {children}
-      </main>
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8">{children}</main>
     </div>
   );
 }

@@ -46,18 +46,29 @@ export default function AdminPasswordResetForm({
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-3 max-w-md">
-      {error && <p className="text-xs text-red-400">{error}</p>}
-      {success && <p className="text-xs text-emerald-400">{success}</p>}
+      {error && (
+        <p className="wm-badge-danger px-3 py-1.5 text-xs">
+          {error}
+        </p>
+      )}
+      {success && (
+        <p className="wm-badge-accent px-3 py-1.5 text-xs font-medium">
+          {success}
+        </p>
+      )}
 
       <div className="space-y-1">
-        <label htmlFor="reset-user" className="text-xs text-neutral-400">
+        <label
+          htmlFor="reset-user"
+          className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]"
+        >
           User
         </label>
         <select
           id="reset-user"
           name="userId"
           required
-          className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+          className="wm-input w-full px-3 py-1.5 text-sm"
         >
           <option value="">Select user...</option>
           {users.map((u) => (
@@ -69,7 +80,10 @@ export default function AdminPasswordResetForm({
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="reset-password" className="text-xs text-neutral-400">
+        <label
+          htmlFor="reset-password"
+          className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]"
+        >
           New password
         </label>
         <input
@@ -81,14 +95,14 @@ export default function AdminPasswordResetForm({
           maxLength={128}
           autoComplete="new-password"
           required
-          className="w-full rounded border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600"
+          className="wm-input w-full px-3 py-1.5 text-sm"
         />
       </div>
 
       <button
         type="submit"
         disabled={submitting}
-        className="mt-1 w-fit rounded bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-white transition disabled:opacity-60"
+        className="wm-btn-chrome font-mono-tech mt-1 w-fit px-4 py-1.5 text-[11px] font-bold uppercase disabled:opacity-60"
       >
         {submitting ? "Resetting..." : "Reset password"}
       </button>
