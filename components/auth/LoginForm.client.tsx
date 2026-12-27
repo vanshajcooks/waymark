@@ -43,11 +43,20 @@ export default function LoginForm({
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-neutral-950 px-4">
-      <div className="w-full max-w-sm space-y-6 rounded-xl border border-neutral-800 bg-neutral-900 p-6">
-        <div className="space-y-1 text-center">
-          <h1 className="text-2xl font-semibold text-neutral-100">Sign in</h1>
-          <p className="text-xs text-neutral-400">
+    <div className="wm-window w-full max-w-sm">
+      <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider">
+        <span>↙ Sign In · Waymark</span>
+        <span aria-hidden className="flex items-center gap-1">
+          <span className="wm-win-dot">_</span>
+          <span className="wm-win-dot">□</span>
+          <span className="wm-win-dot">×</span>
+        </span>
+      </div>
+
+      <div className="bg-[var(--wm-surface)] p-5 space-y-5">
+        <div className="space-y-1">
+          <h1 className="text-xl font-bold text-[var(--wm-ink)]">Sign in</h1>
+          <p className="text-xs text-[var(--wm-ink-muted)]">
             Track progress, contribute proposals, and join discussions.
           </p>
         </div>
@@ -58,7 +67,7 @@ export default function LoginForm({
               <button
                 type="button"
                 onClick={() => signIn("github", { callbackUrl: "/roadmaps" })}
-                className="w-full rounded-md border border-neutral-700 bg-neutral-950 py-2 text-sm font-medium text-neutral-100 transition hover:bg-neutral-800"
+                className="wm-btn-chrome w-full py-2 text-xs font-semibold"
               >
                 Continue with GitHub
               </button>
@@ -67,27 +76,34 @@ export default function LoginForm({
               <button
                 type="button"
                 onClick={() => signIn("google", { callbackUrl: "/roadmaps" })}
-                className="w-full rounded-md border border-neutral-700 bg-neutral-950 py-2 text-sm font-medium text-neutral-100 transition hover:bg-neutral-800"
+                className="wm-btn-chrome w-full py-2 text-xs font-semibold"
               >
                 Continue with Google
               </button>
             )}
-            <div className="relative py-2">
+            <div className="relative py-1">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-neutral-800" />
+                <div className="w-full border-t border-dashed border-[var(--wm-border-soft)]" />
               </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-neutral-900 px-2 text-neutral-500">or</span>
+              <div className="relative flex justify-center">
+                <span className="font-mono-tech bg-[var(--wm-surface)] px-2 text-[10px] uppercase text-[var(--wm-ink-muted)]">
+                  or
+                </span>
               </div>
             </div>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {error && <p className="text-sm text-red-400 text-center">{error}</p>}
+          {error && (
+            <p className="wm-badge-danger px-3 py-2 text-xs">{error}</p>
+          )}
 
-          <div className="space-y-2">
-            <label className="text-sm text-neutral-400" htmlFor="username">
+          <div className="space-y-1">
+            <label
+              className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+              htmlFor="username"
+            >
               Username
             </label>
             <input
@@ -97,12 +113,15 @@ export default function LoginForm({
               required
               autoComplete="username"
               autoFocus
-              className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-700"
+              className="wm-input w-full px-3 py-2 text-sm"
             />
           </div>
 
-          <div className="space-y-2">
-            <label className="text-sm text-neutral-400" htmlFor="password">
+          <div className="space-y-1">
+            <label
+              className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+              htmlFor="password"
+            >
               Password
             </label>
             <input
@@ -111,27 +130,27 @@ export default function LoginForm({
               type="password"
               required
               autoComplete="current-password"
-              className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-700"
+              className="wm-input w-full px-3 py-2 text-sm"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-md bg-neutral-200 py-2 text-sm font-medium text-neutral-900 transition hover:bg-white disabled:opacity-60"
+            className="wm-btn-primary font-mono-tech w-full py-2 text-xs font-bold uppercase tracking-wider disabled:opacity-60"
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>
         </form>
+      </div>
 
-        <div className="flex items-center justify-between text-xs text-neutral-400">
-          <Link href="/roadmaps" className="hover:text-neutral-200 transition">
-            ← Browse roadmaps
-          </Link>
-          <Link href="/register" className="hover:text-neutral-200 transition">
-            Create an account
-          </Link>
-        </div>
+      <div className="wm-hatch font-mono-tech flex items-center justify-between border-t-[1.5px] border-[var(--wm-border)] px-3 py-2 text-[10px] font-bold uppercase tracking-wider">
+        <Link href="/roadmaps" className="hover:underline">
+          ← Roadmaps
+        </Link>
+        <Link href="/register" className="hover:underline">
+          Create Account →
+        </Link>
       </div>
     </div>
   );

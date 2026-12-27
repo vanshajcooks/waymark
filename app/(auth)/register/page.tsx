@@ -42,22 +42,36 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-neutral-950 px-4">
-      <div className="w-full max-w-sm space-y-6 rounded-xl border border-neutral-800 bg-neutral-900 p-6">
-        <div className="space-y-1 text-center">
-          <h1 className="text-2xl font-semibold text-neutral-100">
+    <div className="wm-window w-full max-w-sm">
+      <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider">
+        <span>↙ Join · Waymark</span>
+        <span aria-hidden className="flex items-center gap-1">
+          <span className="wm-win-dot">_</span>
+          <span className="wm-win-dot">□</span>
+          <span className="wm-win-dot">×</span>
+        </span>
+      </div>
+
+      <div className="bg-[var(--wm-surface)] p-5 space-y-5">
+        <div className="space-y-1">
+          <h1 className="text-xl font-bold text-[var(--wm-ink)]">
             Create account
           </h1>
-          <p className="text-xs text-neutral-400">
+          <p className="text-xs text-[var(--wm-ink-muted)]">
             Join the community to track progress and propose roadmap updates.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {error && <p className="text-sm text-red-400 text-center">{error}</p>}
+          {error && (
+            <p className="wm-badge-danger px-3 py-2 text-xs">{error}</p>
+          )}
 
-          <div className="space-y-1.5">
-            <label className="text-sm text-neutral-400" htmlFor="username">
+          <div className="space-y-1">
+            <label
+              className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+              htmlFor="username"
+            >
               Username
             </label>
             <input
@@ -71,15 +85,18 @@ export default function RegisterPage() {
               autoComplete="username"
               placeholder="e.g. jane_doe"
               autoFocus
-              className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-700"
+              className="wm-input w-full px-3 py-2 text-sm"
             />
-            <p className="text-[11px] text-neutral-500">
-              3–24 characters: letters, numbers, hyphens, underscores.
+            <p className="text-[11px] text-[var(--wm-ink-muted)]">
+              3–24 chars: letters, numbers, hyphens, underscores.
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-sm text-neutral-400" htmlFor="displayName">
+          <div className="space-y-1">
+            <label
+              className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+              htmlFor="displayName"
+            >
               Display name (optional)
             </label>
             <input
@@ -88,12 +105,15 @@ export default function RegisterPage() {
               type="text"
               maxLength={80}
               placeholder="Jane Doe"
-              className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-700"
+              className="wm-input w-full px-3 py-2 text-sm"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-sm text-neutral-400" htmlFor="password">
+          <div className="space-y-1">
+            <label
+              className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+              htmlFor="password"
+            >
               Password
             </label>
             <input
@@ -104,9 +124,9 @@ export default function RegisterPage() {
               minLength={8}
               maxLength={128}
               autoComplete="new-password"
-              className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-700"
+              className="wm-input w-full px-3 py-2 text-sm"
             />
-            <p className="text-[11px] text-neutral-500">
+            <p className="text-[11px] text-[var(--wm-ink-muted)]">
               At least 8 characters.
             </p>
           </div>
@@ -114,20 +134,20 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-md bg-neutral-200 py-2 text-sm font-medium text-neutral-900 transition hover:bg-white disabled:opacity-60"
+            className="wm-btn-primary font-mono-tech w-full py-2 text-xs font-bold uppercase tracking-wider disabled:opacity-60"
           >
             {loading ? "Creating account..." : "Sign up"}
           </button>
         </form>
+      </div>
 
-        <div className="flex items-center justify-between text-xs text-neutral-400">
-          <Link href="/roadmaps" className="hover:text-neutral-200 transition">
-            ← Browse roadmaps
-          </Link>
-          <Link href="/login" className="hover:text-neutral-200 transition">
-            Already have an account?
-          </Link>
-        </div>
+      <div className="wm-hatch font-mono-tech flex items-center justify-between border-t-[1.5px] border-[var(--wm-border)] px-3 py-2 text-[10px] font-bold uppercase tracking-wider">
+        <Link href="/roadmaps" className="hover:underline">
+          ← Roadmaps
+        </Link>
+        <Link href="/login" className="hover:underline">
+          Sign In →
+        </Link>
       </div>
     </div>
   );
