@@ -101,122 +101,145 @@ export default async function ProposalDetailPage({
   const op = proposal.operation;
 
   return (
-    <div className="space-y-8 max-w-3xl">
+    <div className="space-y-5 max-w-3xl">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <Link
           href={`/roadmaps/${roadmap.slug}/proposals`}
-          className="text-sm text-neutral-400 hover:text-neutral-200 transition"
+          className="font-mono-tech text-xs font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
         >
           ← Back to Proposals
         </Link>
         <Link
           href={`/roadmaps/${roadmap.slug}`}
-          className="text-xs text-neutral-400 hover:text-neutral-200 transition"
+          className="wm-btn-chrome font-mono-tech px-2.5 py-1 text-[10px] font-bold uppercase"
         >
           View roadmap
         </Link>
       </div>
 
-      <header className="flex items-start justify-between gap-4">
-        <div className="space-y-2 min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="rounded border border-neutral-700 bg-neutral-950 px-2 py-0.5 text-[10px] uppercase tracking-wide text-neutral-300">
-              {PROPOSAL_OPERATION_LABELS[op.type] ?? op.type}
-            </span>
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] capitalize border ${
-                proposal.status === "approved"
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                  : proposal.status === "rejected"
-                    ? "border-red-500/30 bg-red-500/10 text-red-400"
-                    : "border-amber-500/30 bg-amber-500/10 text-amber-300"
-              }`}
-            >
-              {proposal.status}
-            </span>
-            <span className="text-xs text-neutral-500">
-              Base v{proposal.baseRoadmapVersion}
-            </span>
-          </div>
-
-          <h1 className="text-2xl font-semibold tracking-tight text-neutral-100 break-words">
-            {proposal.title}
-          </h1>
-
-          <p className="text-xs text-neutral-400">
-            Proposed by{" "}
-            <Link
-              href={`/u/${authorDoc?.username ?? "user"}`}
-              className="text-neutral-200 hover:underline"
-            >
-              @{authorDoc?.username ?? "user"}
-            </Link>{" "}
-            on {new Date(proposal.createdAt).toLocaleDateString("en-US")}
-          </p>
+      <header className="wm-window-white overflow-hidden">
+        <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
+          <span>PROPOSAL // BASE v{proposal.baseRoadmapVersion}</span>
+          <span aria-hidden className="flex items-center gap-1">
+            <span className="wm-win-dot">_</span>
+            <span className="wm-win-dot">□</span>
+          </span>
         </div>
+        <div className="wm-halftone p-4">
+          <div className="wm-surface flex items-start justify-between gap-4 flex-wrap p-3.5">
+            <div className="space-y-2 min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="wm-badge-cobalt font-mono-tech px-1.5 py-0.5 text-[9px] font-bold uppercase">
+                  {PROPOSAL_OPERATION_LABELS[op.type] ?? op.type}
+                </span>
+                <span
+                  className={`font-mono-tech px-1.5 py-0.5 text-[9px] font-bold uppercase ${
+                    proposal.status === "approved"
+                      ? "wm-badge-accent"
+                      : proposal.status === "rejected"
+                        ? "wm-badge-danger"
+                        : "wm-badge-amber"
+                  }`}
+                >
+                  {proposal.status}
+                </span>
+                <span className="font-mono-tech text-[10px] text-[var(--wm-ink-muted)]">
+                  Base v{proposal.baseRoadmapVersion}
+                </span>
+              </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          <UpvoteButton
-            targetType="proposal"
-            targetId={proposal._id.toString()}
-            initialCount={proposal.upvoteCount ?? 0}
-            initialVoted={Boolean(existingVote)}
-            canVote={Boolean(user)}
-            revalidateSlug={roadmap.slug}
-            label="Upvote proposal"
-          />
-          {!isAuthor && (
-            <ReportButton
-              targetType="proposal"
-              targetId={proposal._id.toString()}
-              canReport={Boolean(user)}
-            />
-          )}
+              <h1 className="h2 break-words">{proposal.title}</h1>
+
+              <p className="font-mono-tech text-[11px] text-[var(--wm-ink-muted)]">
+                Proposed by{" "}
+                <Link
+                  href={`/u/${authorDoc?.username ?? "user"}`}
+                  className="font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+                >
+                  @{authorDoc?.username ?? "user"}
+                </Link>{" "}
+                on {new Date(proposal.createdAt).toLocaleDateString("en-US")}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <UpvoteButton
+                targetType="proposal"
+                targetId={proposal._id.toString()}
+                initialCount={proposal.upvoteCount ?? 0}
+                initialVoted={Boolean(existingVote)}
+                canVote={Boolean(user)}
+                revalidateSlug={roadmap.slug}
+                label="Upvote proposal"
+              />
+              {!isAuthor && (
+                <ReportButton
+                  targetType="proposal"
+                  targetId={proposal._id.toString()}
+                  canReport={Boolean(user)}
+                />
+              )}
+            </div>
+          </div>
         </div>
       </header>
 
       {/* Rationale */}
-      <section className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-5 space-y-2">
-        <h2 className="text-xs font-medium uppercase tracking-wider text-neutral-400">
-          Rationale
+      <section className="wm-dashed-box p-4 space-y-2">
+        <h2 className="font-mono-tech text-[10px] font-bold uppercase tracking-widest text-[var(--wm-ink-muted)]">
+          :: Rationale
         </h2>
-        <p className="text-sm text-neutral-200 whitespace-pre-wrap break-words">
+        <p className="text-sm text-[var(--wm-ink)] whitespace-pre-wrap break-words">
           {proposal.reason}
         </p>
       </section>
 
       {/* Proposed Change Details */}
-      <section className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-5 space-y-3">
-        <h2 className="text-xs font-medium uppercase tracking-wider text-neutral-400">
-          Proposed Change
-        </h2>
+      <section className="wm-window-white overflow-hidden">
+        <div className="wm-window-bar font-mono-tech px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
+          ↙ Proposed Change Payload
+        </div>
 
-        <dl className="grid gap-2 text-sm">
+        <dl className="p-4 grid gap-3 text-sm">
           {targetStep && (
             <div>
-              <dt className="text-xs text-neutral-500">Target Step</dt>
-              <dd className="text-neutral-200">{targetStep.title}</dd>
+              <dt className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]">
+                Target Step
+              </dt>
+              <dd className="font-medium text-[var(--wm-ink)]">
+                {targetStep.title}
+              </dd>
             </div>
           )}
 
           {targetResource && (
             <div>
-              <dt className="text-xs text-neutral-500">Current Resource</dt>
-              <dd className="text-neutral-300">{targetResource.title}</dd>
+              <dt className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]">
+                Current Resource
+              </dt>
+              <dd className="text-[var(--wm-ink-muted)]">
+                {targetResource.title}
+              </dd>
             </div>
           )}
 
           {op.payload?.title && (
             <div>
-              <dt className="text-xs text-neutral-500">New Title</dt>
-              <dd className="text-neutral-100">{op.payload.title}</dd>
+              <dt className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]">
+                New Title
+              </dt>
+              <dd className="font-semibold text-[var(--wm-ink)]">
+                {op.payload.title}
+              </dd>
             </div>
           )}
 
           {op.payload?.description && (
             <div>
-              <dt className="text-xs text-neutral-500">Description</dt>
-              <dd className="text-neutral-200 whitespace-pre-wrap">
+              <dt className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]">
+                Description
+              </dt>
+              <dd className="text-[var(--wm-ink)] whitespace-pre-wrap">
                 {op.payload.description}
               </dd>
             </div>
@@ -224,19 +247,21 @@ export default async function ProposalDetailPage({
 
           {op.payload?.url && (
             <div>
-              <dt className="text-xs text-neutral-500">URL</dt>
+              <dt className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]">
+                URL
+              </dt>
               <dd className="break-all">
                 {isSafeHttpUrl(op.payload.url) ? (
                   <a
                     href={op.payload.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-neutral-200 underline underline-offset-4 hover:text-white"
+                    className="text-[var(--wm-cobalt-soft-ink)] underline underline-offset-4 hover:opacity-80"
                   >
                     {op.payload.url}
                   </a>
                 ) : (
-                  <span className="text-neutral-500 line-through">
+                  <span className="text-[var(--wm-ink-subtle)] line-through">
                     {op.payload.url}
                   </span>
                 )}
@@ -246,8 +271,10 @@ export default async function ProposalDetailPage({
 
           {op.payload?.resourceType && (
             <div>
-              <dt className="text-xs text-neutral-500">Resource Type</dt>
-              <dd className="uppercase text-xs text-neutral-300">
+              <dt className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]">
+                Resource Type
+              </dt>
+              <dd className="font-mono-tech uppercase text-xs font-bold text-[var(--wm-ink)]">
                 {op.payload.resourceType}
               </dd>
             </div>
@@ -255,8 +282,10 @@ export default async function ProposalDetailPage({
 
           {typeof op.payload?.isFree === "boolean" && (
             <div>
-              <dt className="text-xs text-neutral-500">Cost</dt>
-              <dd className="text-neutral-200">
+              <dt className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]">
+                Cost
+              </dt>
+              <dd className="font-mono-tech text-xs font-bold text-[var(--wm-ink)]">
                 {op.payload.isFree ? "Free" : "Paid"}
               </dd>
             </div>
@@ -265,14 +294,16 @@ export default async function ProposalDetailPage({
           {op.type === "reorder_steps" &&
             Array.isArray(op.orderedStepIds) && (
               <div>
-                <dt className="text-xs text-neutral-500">Proposed Order</dt>
+                <dt className="font-mono-tech text-[10px] font-bold uppercase text-[var(--wm-ink-muted)]">
+                  Proposed Order
+                </dt>
                 <dd className="mt-1 space-y-1">
                   {op.orderedStepIds.map((id, i) => {
                     const step = (roadmap.steps ?? []).find(
                       (s) => s.id === id || s._id?.toString() === id
                     );
                     return (
-                      <div key={id} className="text-xs text-neutral-300">
+                      <div key={id} className="text-xs text-[var(--wm-ink)]">
                         {i + 1}. {step?.title ?? id}
                       </div>
                     );
@@ -283,18 +314,23 @@ export default async function ProposalDetailPage({
         </dl>
       </section>
 
-      {/* Review Outcome (if already reviewed) */}
+      {/* Review Outcome */}
       {proposal.status !== "open" && (reviewerDoc || proposal.reviewNote) && (
-        <section className="rounded-xl border border-neutral-800 bg-neutral-900/40 p-5 space-y-2">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-neutral-400">
-            Review Decision
+        <section className="wm-teal-card p-4 space-y-1.5">
+          <h2 className="font-mono-tech text-[10px] font-bold uppercase tracking-widest text-[var(--wm-ink)]">
+            :: Review Decision
           </h2>
           {reviewerDoc && (
-            <p className="text-xs text-neutral-400">
-              {proposal.status === "approved" ? "Approved" : "Reviewed"} by{" "}
+            <p className="font-mono-tech text-xs text-[var(--wm-ink-muted)]">
+              {proposal.status === "approved"
+                ? "Approved"
+                : proposal.status === "rejected"
+                  ? "Rejected"
+                  : "Reviewed"}{" "}
+              by{" "}
               <Link
                 href={`/u/${reviewerDoc.username}`}
-                className="text-neutral-200 hover:underline"
+                className="font-bold text-[var(--wm-cobalt-soft-ink)] underline"
               >
                 @{reviewerDoc.username}
               </Link>
@@ -304,14 +340,13 @@ export default async function ProposalDetailPage({
             </p>
           )}
           {proposal.reviewNote && (
-            <p className="text-sm text-neutral-200 whitespace-pre-wrap">
+            <p className="wm-surface-flat p-2.5 text-sm whitespace-pre-wrap">
               {proposal.reviewNote}
             </p>
           )}
         </section>
       )}
 
-      {/* Interactive Review / Rebase / Withdraw Controls */}
       <ProposalReviewActions
         proposalId={proposal._id.toString()}
         status={proposal.status}
@@ -321,19 +356,19 @@ export default async function ProposalDetailPage({
       />
 
       {/* Proposal Discussion */}
-      <section className="space-y-4">
-        <h2 className="text-sm font-medium text-neutral-200">Discussion</h2>
-        <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-4 sm:p-5">
-          <CommentThread
-            roadmapId={roadmap._id.toString()}
-            roadmapSlug={roadmap.slug}
-            targetType="proposal"
-            targetId={proposal._id.toString()}
-            comments={proposalComments}
-            currentUserId={user?.id ?? null}
-            canModerate={canModerate}
-          />
-        </div>
+      <section className="wm-dashed-box p-4 space-y-3">
+        <h2 className="font-mono-tech border-b border-dashed border-[var(--wm-border-soft)] pb-2 text-[11px] font-bold uppercase tracking-widest text-[var(--wm-ink)]">
+          :: Discussion
+        </h2>
+        <CommentThread
+          roadmapId={roadmap._id.toString()}
+          roadmapSlug={roadmap.slug}
+          targetType="proposal"
+          targetId={proposal._id.toString()}
+          comments={proposalComments}
+          currentUserId={user?.id ?? null}
+          canModerate={canModerate}
+        />
       </section>
     </div>
   );

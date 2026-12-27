@@ -104,127 +104,110 @@ export default function ProposalForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-5 rounded-xl border border-neutral-800 bg-neutral-900/60 p-5 sm:p-6 max-w-2xl"
-    >
-      <input type="hidden" name="roadmapId" value={roadmapId} />
-
-      {error && (
-        <div className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-          {error}
-        </div>
-      )}
-
-      <div className="space-y-1.5">
-        <label htmlFor="prop-op" className="text-xs text-neutral-400">
-          Change type
-        </label>
-        <select
-          id="prop-op"
-          name="operationType"
-          value={operationType}
-          onChange={(e) => setOperationType(e.target.value as OpType)}
-          className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
-        >
-          {OPERATIONS.map((op) => (
-            <option key={op} value={op}>
-              {PROPOSAL_OPERATION_LABELS[op]}
-            </option>
-          ))}
-        </select>
+    <div className="wm-window-white">
+      <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
+        <span>↙ Proposal Editor</span>
+        <span>CHANGE REQUEST</span>
       </div>
 
-      <div className="space-y-1.5">
-        <label htmlFor="prop-title" className="text-xs text-neutral-400">
-          Proposal summary title
-        </label>
-        <input
-          id="prop-title"
-          name="title"
-          type="text"
-          required
-          minLength={3}
-          maxLength={150}
-          placeholder="e.g. Add official TypeScript Handbook link"
-          className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
-        />
-      </div>
+      <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4">
+        <input type="hidden" name="roadmapId" value={roadmapId} />
 
-      <div className="space-y-1.5">
-        <label htmlFor="prop-reason" className="text-xs text-neutral-400">
-          Why should this change be made?
-        </label>
-        <textarea
-          id="prop-reason"
-          name="reason"
-          rows={3}
-          required
-          minLength={5}
-          maxLength={1000}
-          placeholder="Explain why this improves the roadmap for learners..."
-          className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
-        />
-      </div>
+        {error && (
+          <div className="wm-badge-danger px-3 py-2 text-xs">
+            {error}
+          </div>
+        )}
 
-      {/* Step selector for step/resource-targeted ops */}
-      {(operationType === "add_resource" ||
-        operationType === "update_resource" ||
-        operationType === "archive_resource" ||
-        operationType === "update_step" ||
-        operationType === "archive_step") && (
-        <div className="space-y-1.5">
-          <label htmlFor="prop-step" className="text-xs text-neutral-400">
-            Target step
+        <div className="space-y-1">
+          <label
+            htmlFor="prop-op"
+            className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+          >
+            Change type
           </label>
-          {steps.length === 0 ? (
-            <p className="text-xs text-amber-400">
-              This roadmap has no active steps yet. Choose &quot;Add Step&quot;
-              first.
-            </p>
-          ) : (
-            <select
-              id="prop-step"
-              name="stepId"
-              value={selectedStepId}
-              onChange={(e) => handleStepChange(e.target.value)}
-              required
-              className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
-            >
-              {steps.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.title}
-                </option>
-              ))}
-            </select>
-          )}
+          <select
+            id="prop-op"
+            name="operationType"
+            value={operationType}
+            onChange={(e) => setOperationType(e.target.value as OpType)}
+            className="wm-input w-full px-3 py-2 text-sm"
+          >
+            {OPERATIONS.map((op) => (
+              <option key={op} value={op}>
+                {PROPOSAL_OPERATION_LABELS[op]}
+              </option>
+            ))}
+          </select>
         </div>
-      )}
 
-      {/* Resource selector for update_resource / archive_resource */}
-      {(operationType === "update_resource" ||
-        operationType === "archive_resource") &&
-        selectedStep && (
-          <div className="space-y-1.5">
-            <label htmlFor="prop-res" className="text-xs text-neutral-400">
-              Target resource
+        <div className="space-y-1">
+          <label
+            htmlFor="prop-title"
+            className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+          >
+            Proposal summary title
+          </label>
+          <input
+            id="prop-title"
+            name="title"
+            type="text"
+            required
+            minLength={3}
+            maxLength={150}
+            placeholder="e.g. Add official TypeScript Handbook link"
+            className="wm-input w-full px-3 py-2 text-sm"
+          />
+        </div>
+
+        <div className="space-y-1">
+          <label
+            htmlFor="prop-reason"
+            className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+          >
+            Why should this change be made?
+          </label>
+          <textarea
+            id="prop-reason"
+            name="reason"
+            rows={3}
+            required
+            minLength={5}
+            maxLength={1000}
+            placeholder="Explain why this improves the roadmap for learners..."
+            className="wm-input w-full px-3 py-2 text-sm"
+          />
+        </div>
+
+        {(operationType === "add_resource" ||
+          operationType === "update_resource" ||
+          operationType === "archive_resource" ||
+          operationType === "update_step" ||
+          operationType === "archive_step") && (
+          <div className="space-y-1">
+            <label
+              htmlFor="prop-step"
+              className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+            >
+              Target step
             </label>
-            {selectedStep.resources.length === 0 ? (
-              <p className="text-xs text-amber-400">
-                Selected step has no active resources.
+            {steps.length === 0 ? (
+              <p className="text-xs text-[var(--wm-amber-ink)]">
+                This roadmap has no active steps yet. Choose &quot;Add Step&quot;
+                first.
               </p>
             ) : (
               <select
-                id="prop-res"
-                name="resourceId"
-                value={selectedResourceId}
-                onChange={(e) => setSelectedResourceId(e.target.value)}
+                id="prop-step"
+                name="stepId"
+                value={selectedStepId}
+                onChange={(e) => handleStepChange(e.target.value)}
                 required
-                className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+                className="wm-input w-full px-3 py-2 text-sm"
               >
-                {selectedStep.resources.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.title} ({r.type})
+                {steps.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
                   </option>
                 ))}
               </select>
@@ -232,217 +215,270 @@ export default function ProposalForm({
           </div>
         )}
 
-      {/* Optional position selector for add_step */}
-      {operationType === "add_step" && steps.length > 0 && (
-        <div className="space-y-1.5">
-          <label htmlFor="prop-after" className="text-xs text-neutral-400">
-            Insert position (optional)
-          </label>
-          <select
-            id="prop-after"
-            name="afterStepId"
-            defaultValue=""
-            className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
-          >
-            <option value="">Append to end of roadmap</option>
-            {steps.map((s) => (
-              <option key={s.id} value={s.id}>
-                After: {s.title}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {/* Step fields for add_step / update_step */}
-      {(operationType === "add_step" || operationType === "update_step") && (
-        <div className="space-y-3 rounded-lg border border-neutral-800 bg-neutral-950/60 p-4">
-          <div className="space-y-1.5">
-            <label htmlFor="prop-st-title" className="text-xs text-neutral-400">
-              Step title
-            </label>
-            <input
-              id="prop-st-title"
-              name="payloadTitle"
-              type="text"
-              required
-              key={`st-title-${operationType}-${selectedStep?.id ?? "new"}`}
-              defaultValue={
-                operationType === "update_step" ? selectedStep?.title ?? "" : ""
-              }
-              maxLength={200}
-              className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor="prop-st-desc" className="text-xs text-neutral-400">
-              Step description
-            </label>
-            <textarea
-              id="prop-st-desc"
-              name="payloadDescription"
-              rows={2}
-              key={`st-desc-${operationType}-${selectedStep?.id ?? "new"}`}
-              defaultValue={
-                operationType === "update_step"
-                  ? selectedStep?.description ?? ""
-                  : ""
-              }
-              maxLength={1000}
-              className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Resource fields for add_resource / update_resource */}
-      {(operationType === "add_resource" ||
-        operationType === "update_resource") && (
-        <div className="space-y-3 rounded-lg border border-neutral-800 bg-neutral-950/60 p-4">
-          <div className="space-y-1.5">
-            <label htmlFor="prop-r-title" className="text-xs text-neutral-400">
-              Resource title
-            </label>
-            <input
-              id="prop-r-title"
-              name="payloadTitle"
-              type="text"
-              required
-              key={`r-title-${operationType}-${selectedResource?.id ?? "new"}`}
-              defaultValue={
-                operationType === "update_resource"
-                  ? selectedResource?.title ?? ""
-                  : ""
-              }
-              maxLength={200}
-              className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="prop-r-url" className="text-xs text-neutral-400">
-              Resource URL (http:// or https://)
-            </label>
-            <input
-              id="prop-r-url"
-              name="payloadUrl"
-              type="url"
-              required
-              placeholder="https://..."
-              key={`r-url-${operationType}-${selectedResource?.id ?? "new"}`}
-              defaultValue={
-                operationType === "update_resource"
-                  ? selectedResource?.url ?? ""
-                  : ""
-              }
-              className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label htmlFor="prop-r-type" className="text-xs text-neutral-400">
-                Resource type
-              </label>
-              <select
-                id="prop-r-type"
-                name="payloadResourceType"
-                key={`r-type-${operationType}-${selectedResource?.id ?? "new"}`}
-                defaultValue={
-                  operationType === "update_resource"
-                    ? selectedResource?.type ?? "article"
-                    : "article"
-                }
-                className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+        {(operationType === "update_resource" ||
+          operationType === "archive_resource") &&
+          selectedStep && (
+            <div className="space-y-1">
+              <label
+                htmlFor="prop-res"
+                className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
               >
-                {RESOURCE_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="prop-r-free" className="text-xs text-neutral-400">
-                Cost
+                Target resource
               </label>
-              <select
-                id="prop-r-free"
-                name="payloadIsFree"
-                key={`r-free-${operationType}-${selectedResource?.id ?? "new"}`}
+              {selectedStep.resources.length === 0 ? (
+                <p className="text-xs text-[var(--wm-amber-ink)]">
+                  Selected step has no active resources.
+                </p>
+              ) : (
+                <select
+                  id="prop-res"
+                  name="resourceId"
+                  value={selectedResourceId}
+                  onChange={(e) => setSelectedResourceId(e.target.value)}
+                  required
+                  className="wm-input w-full px-3 py-2 text-sm"
+                >
+                  {selectedStep.resources.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.title} ({r.type})
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          )}
+
+        {operationType === "add_step" && steps.length > 0 && (
+          <div className="space-y-1">
+            <label
+              htmlFor="prop-after"
+              className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+            >
+              Insert position (optional)
+            </label>
+            <select
+              id="prop-after"
+              name="afterStepId"
+              defaultValue=""
+              className="wm-input w-full px-3 py-2 text-sm"
+            >
+              <option value="">Append to end of roadmap</option>
+              {steps.map((s) => (
+                <option key={s.id} value={s.id}>
+                  After: {s.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {(operationType === "add_step" || operationType === "update_step") && (
+          <div className="space-y-3 border border-dashed border-[var(--wm-border-soft)] bg-[var(--wm-surface-alt)] p-3.5">
+            <div className="space-y-1">
+              <label
+                htmlFor="prop-st-title"
+                className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+              >
+                Step title
+              </label>
+              <input
+                id="prop-st-title"
+                name="payloadTitle"
+                type="text"
+                required
+                key={`st-title-${operationType}-${selectedStep?.id ?? "new"}`}
                 defaultValue={
-                  operationType === "update_resource"
-                    ? selectedResource?.isFree === true
-                      ? "true"
-                      : selectedResource?.isFree === false
-                        ? "false"
-                        : ""
+                  operationType === "update_step"
+                    ? selectedStep?.title ?? ""
                     : ""
                 }
-                className="w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:border-neutral-600"
+                maxLength={200}
+                className="wm-input w-full px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="space-y-1">
+              <label
+                htmlFor="prop-st-desc"
+                className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
               >
-                <option value="">Unknown</option>
-                <option value="true">Free</option>
-                <option value="false">Paid</option>
-              </select>
+                Step description
+              </label>
+              <textarea
+                id="prop-st-desc"
+                name="payloadDescription"
+                rows={2}
+                key={`st-desc-${operationType}-${selectedStep?.id ?? "new"}`}
+                defaultValue={
+                  operationType === "update_step"
+                    ? selectedStep?.description ?? ""
+                    : ""
+                }
+                maxLength={1000}
+                className="wm-input w-full px-3 py-2 text-sm"
+              />
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Reorder steps UI */}
-      {operationType === "reorder_steps" && (
-        <div className="space-y-2 rounded-lg border border-neutral-800 bg-neutral-950/60 p-4">
-          <p className="text-xs text-neutral-400">
-            Arrange the proposed step order:
-          </p>
-          <ul className="space-y-2">
-            {orderedIds.map((id, idx) => {
-              const s = steps.find((st) => st.id === id);
-              if (!s) return null;
-              return (
-                <li
-                  key={id}
-                  className="flex items-center justify-between gap-2 rounded border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm"
+        {(operationType === "add_resource" ||
+          operationType === "update_resource") && (
+          <div className="space-y-3 border border-dashed border-[var(--wm-border-soft)] bg-[var(--wm-surface-alt)] p-3.5">
+            <div className="space-y-1">
+              <label
+                htmlFor="prop-r-title"
+                className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+              >
+                Resource title
+              </label>
+              <input
+                id="prop-r-title"
+                name="payloadTitle"
+                type="text"
+                required
+                key={`r-title-${operationType}-${selectedResource?.id ?? "new"}`}
+                defaultValue={
+                  operationType === "update_resource"
+                    ? selectedResource?.title ?? ""
+                    : ""
+                }
+                maxLength={200}
+                className="wm-input w-full px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="prop-r-url"
+                className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+              >
+                Resource URL (http:// or https://)
+              </label>
+              <input
+                id="prop-r-url"
+                name="payloadUrl"
+                type="url"
+                required
+                placeholder="https://..."
+                key={`r-url-${operationType}-${selectedResource?.id ?? "new"}`}
+                defaultValue={
+                  operationType === "update_resource"
+                    ? selectedResource?.url ?? ""
+                    : ""
+                }
+                className="wm-input w-full px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label
+                  htmlFor="prop-r-type"
+                  className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
                 >
-                  <span className="truncate">
-                    {idx + 1}. {s.title}
-                  </span>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => moveOrderItem(idx, -1)}
-                      disabled={idx === 0}
-                      aria-label="Move up"
-                      className="rounded border border-neutral-700 px-2 py-0.5 text-xs text-neutral-300 hover:text-white disabled:opacity-40"
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => moveOrderItem(idx, 1)}
-                      disabled={idx === orderedIds.length - 1}
-                      aria-label="Move down"
-                      className="rounded border border-neutral-700 px-2 py-0.5 text-xs text-neutral-300 hover:text-white disabled:opacity-40"
-                    >
-                      ↓
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+                  Resource type
+                </label>
+                <select
+                  id="prop-r-type"
+                  name="payloadResourceType"
+                  key={`r-type-${operationType}-${selectedResource?.id ?? "new"}`}
+                  defaultValue={
+                    operationType === "update_resource"
+                      ? selectedResource?.type ?? "article"
+                      : "article"
+                  }
+                  className="wm-input w-full px-3 py-2 text-sm"
+                >
+                  {RESOURCE_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="rounded-md bg-neutral-200 px-4 py-2 text-sm font-medium text-neutral-900 transition hover:bg-white disabled:opacity-60"
-      >
-        {submitting ? "Submitting..." : "Submit change proposal"}
-      </button>
-    </form>
+              <div className="space-y-1">
+                <label
+                  htmlFor="prop-r-free"
+                  className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+                >
+                  Cost
+                </label>
+                <select
+                  id="prop-r-free"
+                  name="payloadIsFree"
+                  key={`r-free-${operationType}-${selectedResource?.id ?? "new"}`}
+                  defaultValue={
+                    operationType === "update_resource"
+                      ? selectedResource?.isFree === true
+                        ? "true"
+                        : selectedResource?.isFree === false
+                          ? "false"
+                          : ""
+                      : ""
+                  }
+                  className="wm-input w-full px-3 py-2 text-sm"
+                >
+                  <option value="">Unknown</option>
+                  <option value="true">Free</option>
+                  <option value="false">Paid</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {operationType === "reorder_steps" && (
+          <div className="space-y-2 border border-dashed border-[var(--wm-border-soft)] bg-[var(--wm-surface-alt)] p-3.5">
+            <p className="font-mono-tech text-[11px] font-bold uppercase text-[var(--wm-ink-muted)]">
+              Arrange the proposed step order:
+            </p>
+            <ul className="space-y-1.5">
+              {orderedIds.map((id, idx) => {
+                const s = steps.find((st) => st.id === id);
+                if (!s) return null;
+                return (
+                  <li
+                    key={id}
+                    className="wm-surface-flat flex items-center justify-between gap-2 px-3 py-2 text-sm"
+                  >
+                    <span className="truncate">
+                      {idx + 1}. {s.title}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => moveOrderItem(idx, -1)}
+                        disabled={idx === 0}
+                        aria-label="Move up"
+                        className="wm-btn-chrome px-2 py-0.5 text-xs disabled:opacity-40"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveOrderItem(idx, 1)}
+                        disabled={idx === orderedIds.length - 1}
+                        aria-label="Move down"
+                        className="wm-btn-chrome px-2 py-0.5 text-xs disabled:opacity-40"
+                      >
+                        ↓
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="wm-btn-primary font-mono-tech px-4 py-2 text-xs font-bold uppercase tracking-wider disabled:opacity-60"
+        >
+          {submitting ? "Submitting..." : "Submit change proposal"}
+        </button>
+      </form>
+    </div>
   );
 }

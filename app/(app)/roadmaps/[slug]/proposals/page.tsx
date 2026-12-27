@@ -81,57 +81,60 @@ export default async function RoadmapProposalsPage({
   const votedSet = new Set(userVotes.map((v) => v.targetId));
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
+    <div className="space-y-5 max-w-4xl">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <Link
           href={`/roadmaps/${roadmap.slug}`}
-          className="text-sm text-neutral-400 hover:text-neutral-200 transition"
+          className="font-mono-tech text-xs font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
         >
           ← Back to {roadmap.title}
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Link
             href={`/roadmaps/${roadmap.slug}/changelog`}
-            className="text-xs text-neutral-400 hover:text-neutral-200 transition"
+            className="wm-btn-chrome font-mono-tech px-3 py-1 text-[11px] font-bold uppercase"
           >
             Changelog
           </Link>
           <Link
-            href={
-              user
-                ? `/roadmaps/${roadmap.slug}/proposals/new`
-                : `/login`
-            }
-            className="rounded-md bg-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-900 hover:bg-white transition"
+            href={user ? `/roadmaps/${roadmap.slug}/proposals/new` : "/login"}
+            className="wm-btn-primary font-mono-tech px-3 py-1 text-[11px] font-bold uppercase"
           >
             + Propose a change
           </Link>
         </div>
       </div>
 
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-neutral-100">
-          Change Proposals — {roadmap.title}
-        </h1>
-        <p className="text-sm text-neutral-400">
-          Community-proposed additions, edits, and updates reviewed by roadmap
-          moderators.
-        </p>
+      <header className="wm-window-white overflow-hidden">
+        <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
+          <span>W:/roadmaps/{roadmap.slug}/proposals</span>
+          <span aria-hidden className="flex items-center gap-1">
+            <span className="wm-win-dot">_</span>
+            <span className="wm-win-dot">□</span>
+          </span>
+        </div>
+        <div className="wm-halftone p-4">
+          <div className="wm-surface p-3 space-y-1">
+            <h1 className="h2">Change Proposals: {roadmap.title}</h1>
+            <p className="text-xs text-[var(--wm-ink-muted)]">
+              Community-proposed additions, edits, and updates reviewed by
+              roadmap moderators.
+            </p>
+          </div>
+        </div>
       </header>
 
       {/* Filter Tabs */}
-      <nav className="flex items-center gap-2 flex-wrap">
+      <nav className="flex items-center gap-1.5 flex-wrap">
         {VALID_FILTERS.map((tab) => {
           const active = statusFilter === tab;
           return (
             <Link
               key={tab}
               href={`/roadmaps/${roadmap.slug}/proposals?status=${tab}`}
-              className={`rounded-md border px-3 py-1.5 text-xs capitalize transition ${
-                active
-                  ? "border-neutral-600 bg-neutral-800 text-neutral-100"
-                  : "border-neutral-800 bg-neutral-900/50 text-neutral-400 hover:text-neutral-200"
+              className={`font-mono-tech px-3 py-1 text-[11px] font-bold uppercase tracking-wider transition ${
+                active ? "wm-btn-primary" : "wm-btn-chrome"
               }`}
             >
               {tab}
@@ -140,76 +143,79 @@ export default async function RoadmapProposalsPage({
         })}
       </nav>
 
-      {proposals.length === 0 ? (
-        <div className="rounded-xl border border-neutral-800 bg-neutral-900/40 p-6 text-sm text-neutral-400">
-          No {statusFilter === "all" ? "" : statusFilter} proposals yet.
-        </div>
-      ) : (
-        <ul className="space-y-3">
-          {proposals.map((p) => {
-            const pid = p._id.toString();
-            const authorUsername = authorMap.get(p.authorId.toString()) ?? "user";
-            return (
-              <li
-                key={pid}
-                className="flex items-start justify-between gap-4 rounded-xl border border-neutral-800 bg-neutral-900/50 p-4 hover:border-neutral-700 transition"
-              >
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="rounded border border-neutral-700 bg-neutral-950 px-2 py-0.5 text-[10px] uppercase tracking-wide text-neutral-300">
-                      {PROPOSAL_OPERATION_LABELS[p.operation.type] ??
-                        p.operation.type}
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] capitalize border ${
-                        p.status === "approved"
-                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                          : p.status === "rejected"
-                            ? "border-red-500/30 bg-red-500/10 text-red-400"
-                            : "border-amber-500/30 bg-amber-500/10 text-amber-300"
-                      }`}
+      <section className="wm-dashed-box p-3.5 sm:p-4">
+        {proposals.length === 0 ? (
+          <div className="wm-surface-flat border-dashed p-6 text-sm text-[var(--wm-ink-muted)]">
+            No {statusFilter === "all" ? "" : statusFilter} proposals yet.
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {proposals.map((p) => {
+              const pid = p._id.toString();
+              const authorUsername =
+                authorMap.get(p.authorId.toString()) ?? "user";
+              return (
+                <li
+                  key={pid}
+                  className="wm-window-white p-3.5 flex items-start justify-between gap-4"
+                >
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="wm-badge-cobalt font-mono-tech px-1.5 py-0.5 text-[9px] font-bold uppercase">
+                        {PROPOSAL_OPERATION_LABELS[p.operation.type] ??
+                          p.operation.type}
+                      </span>
+                      <span
+                        className={`font-mono-tech px-1.5 py-0.5 text-[9px] font-bold uppercase ${
+                          p.status === "approved"
+                            ? "wm-badge-accent"
+                            : p.status === "rejected"
+                              ? "wm-badge-danger"
+                              : "wm-badge-amber"
+                        }`}
+                      >
+                        {p.status}
+                      </span>
+                    </div>
+
+                    <Link
+                      href={`/roadmaps/${roadmap.slug}/proposals/${pid}`}
+                      className="block text-sm font-bold text-[var(--wm-ink)] hover:text-[var(--wm-cobalt-mid)] hover:underline break-words"
                     >
-                      {p.status}
-                    </span>
+                      {p.title}
+                    </Link>
+
+                    <p className="text-xs text-[var(--wm-ink-muted)] line-clamp-2">
+                      {p.reason}
+                    </p>
+
+                    <p className="font-mono-tech text-[10px] text-[var(--wm-ink-muted)]">
+                      Proposed by{" "}
+                      <Link
+                        href={`/u/${authorUsername}`}
+                        className="font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+                      >
+                        @{authorUsername}
+                      </Link>{" "}
+                      · {new Date(p.createdAt).toLocaleDateString("en-US")}
+                    </p>
                   </div>
 
-                  <Link
-                    href={`/roadmaps/${roadmap.slug}/proposals/${pid}`}
-                    className="block text-sm font-medium text-neutral-100 hover:text-white break-words"
-                  >
-                    {p.title}
-                  </Link>
-
-                  <p className="text-xs text-neutral-400 line-clamp-2">
-                    {p.reason}
-                  </p>
-
-                  <p className="text-[11px] text-neutral-500">
-                    Proposed by{" "}
-                    <Link
-                      href={`/u/${authorUsername}`}
-                      className="text-neutral-300 hover:underline"
-                    >
-                      @{authorUsername}
-                    </Link>{" "}
-                    · {new Date(p.createdAt).toLocaleDateString("en-US")}
-                  </p>
-                </div>
-
-                <UpvoteButton
-                  targetType="proposal"
-                  targetId={pid}
-                  initialCount={p.upvoteCount ?? 0}
-                  initialVoted={votedSet.has(pid)}
-                  canVote={Boolean(user)}
-                  revalidateSlug={roadmap.slug}
-                  label={`Upvote proposal ${p.title}`}
-                />
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                  <UpvoteButton
+                    targetType="proposal"
+                    targetId={pid}
+                    initialCount={p.upvoteCount ?? 0}
+                    initialVoted={votedSet.has(pid)}
+                    canVote={Boolean(user)}
+                    revalidateSlug={roadmap.slug}
+                    label={`Upvote proposal ${p.title}`}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

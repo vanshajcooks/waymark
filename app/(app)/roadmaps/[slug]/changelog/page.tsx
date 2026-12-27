@@ -53,103 +53,115 @@ export default async function RoadmapChangelogPage({
   );
 
   return (
-    <div className="space-y-8 max-w-3xl">
+    <div className="space-y-5 max-w-3xl">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <Link
           href={`/roadmaps/${roadmap.slug}`}
-          className="text-sm text-neutral-400 hover:text-neutral-200 transition"
+          className="font-mono-tech text-xs font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
         >
           ← Back to {roadmap.title}
         </Link>
         <Link
           href={`/roadmaps/${roadmap.slug}/proposals`}
-          className="text-xs text-neutral-400 hover:text-neutral-200 transition"
+          className="wm-btn-chrome font-mono-tech px-3 py-1 text-[11px] font-bold uppercase"
         >
           View Proposals
         </Link>
       </div>
 
-      <header className="space-y-2">
-        <div className="flex items-center gap-3 flex-wrap">
-          <h1 className="text-2xl font-semibold tracking-tight text-neutral-100">
-            Changelog — {roadmap.title}
-          </h1>
-          <span className="rounded-full border border-neutral-700 bg-neutral-900 px-2.5 py-0.5 text-xs text-neutral-300">
-            v{roadmap.version ?? 1}
+      <header className="wm-window-white overflow-hidden">
+        <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
+          <span>W:/roadmaps/{roadmap.slug}/changelog</span>
+          <span aria-hidden className="flex items-center gap-1">
+            <span className="wm-win-dot">_</span>
+            <span className="wm-win-dot">□</span>
           </span>
         </div>
-        <p className="text-sm text-neutral-400">
-          History of community-proposed changes approved and merged into this
-          roadmap.
-        </p>
+        <div className="wm-halftone p-4">
+          <div className="wm-surface p-3 space-y-1">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="h2">Changelog: {roadmap.title}</h1>
+              <span className="wm-odometer px-2 py-0.5 text-[10px] font-bold">
+                v{roadmap.version ?? 1}
+              </span>
+            </div>
+            <p className="text-xs text-[var(--wm-ink-muted)]">
+              History of community-proposed changes approved and merged into
+              this roadmap.
+            </p>
+          </div>
+        </div>
       </header>
 
-      {entries.length === 0 ? (
-        <div className="rounded-xl border border-neutral-800 bg-neutral-900/40 p-6 text-sm text-neutral-400">
-          No merged proposals recorded in the changelog yet.
-        </div>
-      ) : (
-        <ol className="space-y-3">
-          {entries.map((entry) => {
-            const author = usernameMap.get(entry.authorId.toString()) ?? "user";
-            const approver =
-              usernameMap.get(entry.approvedBy.toString()) ?? "mod";
-            return (
-              <li
-                key={entry._id.toString()}
-                className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-4 space-y-2"
-              >
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-300">
-                      v{entry.roadmapVersion}
-                    </span>
-                    <span className="rounded border border-neutral-700 bg-neutral-950 px-2 py-0.5 text-[10px] uppercase tracking-wide text-neutral-300">
-                      {PROPOSAL_OPERATION_LABELS[entry.operationType] ??
-                        entry.operationType}
+      <section className="wm-dashed-box p-4">
+        {entries.length === 0 ? (
+          <div className="wm-surface-flat border-dashed p-6 text-sm text-[var(--wm-ink-muted)]">
+            No merged proposals recorded in the changelog yet.
+          </div>
+        ) : (
+          <ol className="space-y-3">
+            {entries.map((entry) => {
+              const author =
+                usernameMap.get(entry.authorId.toString()) ?? "user";
+              const approver =
+                usernameMap.get(entry.approvedBy.toString()) ?? "mod";
+              return (
+                <li
+                  key={entry._id.toString()}
+                  className="wm-window-white p-3.5 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <span className="wm-badge-accent font-mono-tech px-2 py-0.5 text-[10px] font-bold">
+                        v{entry.roadmapVersion}
+                      </span>
+                      <span className="wm-badge-cobalt font-mono-tech px-2 py-0.5 text-[9px] font-bold uppercase">
+                        {PROPOSAL_OPERATION_LABELS[entry.operationType] ??
+                          entry.operationType}
+                      </span>
+                    </div>
+                    <span className="font-mono-tech text-[10px] text-[var(--wm-ink-muted)]">
+                      {new Date(entry.createdAt).toLocaleDateString("en-US")}
                     </span>
                   </div>
-                  <span className="text-xs text-neutral-500">
-                    {new Date(entry.createdAt).toLocaleDateString("en-US")}
-                  </span>
-                </div>
 
-                <p className="text-sm font-medium text-neutral-100">
-                  {entry.summary}
-                </p>
+                  <p className="text-sm font-semibold text-[var(--wm-ink)]">
+                    {entry.summary}
+                  </p>
 
-                <div className="flex items-center justify-between gap-3 flex-wrap text-xs text-neutral-400">
-                  <span>
-                    Proposed by{" "}
-                    <Link
-                      href={`/u/${author}`}
-                      className="text-neutral-200 hover:underline"
-                    >
-                      @{author}
-                    </Link>{" "}
-                    · Approved by{" "}
-                    <Link
-                      href={`/u/${approver}`}
-                      className="text-neutral-200 hover:underline"
-                    >
-                      @{approver}
-                    </Link>
-                  </span>
+                  <div className="flex items-center justify-between gap-3 flex-wrap font-mono-tech text-[11px] text-[var(--wm-ink-muted)]">
+                    <span>
+                      Proposed by{" "}
+                      <Link
+                        href={`/u/${author}`}
+                        className="font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+                      >
+                        @{author}
+                      </Link>{" "}
+                      · Approved by{" "}
+                      <Link
+                        href={`/u/${approver}`}
+                        className="font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+                      >
+                        @{approver}
+                      </Link>
+                    </span>
 
-                  {entry.proposalId && (
-                    <Link
-                      href={`/roadmaps/${roadmap.slug}/proposals/${entry.proposalId.toString()}`}
-                      className="text-neutral-300 hover:text-white underline underline-offset-4"
-                    >
-                      View proposal
-                    </Link>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      )}
+                    {entry.proposalId && (
+                      <Link
+                        href={`/roadmaps/${roadmap.slug}/proposals/${entry.proposalId.toString()}`}
+                        className="font-bold text-[var(--wm-cobalt-soft-ink)] underline underline-offset-4 hover:opacity-80"
+                      >
+                        View proposal →
+                      </Link>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
     </div>
   );
 }

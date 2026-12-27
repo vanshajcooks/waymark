@@ -11,7 +11,9 @@ interface NewProposalPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export default async function NewProposalPage({ params }: NewProposalPageProps) {
+export default async function NewProposalPage({
+  params,
+}: NewProposalPageProps) {
   const user = await getAuthenticatedDbUser();
   if (!user) {
     redirect("/login");
@@ -43,24 +45,33 @@ export default async function NewProposalPage({ params }: NewProposalPageProps) 
     }));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 max-w-2xl">
       <div>
         <Link
           href={`/roadmaps/${roadmap.slug}/proposals`}
-          className="text-sm text-neutral-400 hover:text-neutral-200 transition"
+          className="font-mono-tech text-xs font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
         >
           ← Back to Proposals
         </Link>
       </div>
 
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-neutral-100">
-          Propose a change to {roadmap.title}
-        </h1>
-        <p className="text-sm text-neutral-400">
-          Your proposal will be reviewed by roadmap moderators and recorded in
-          the changelog once approved.
-        </p>
+      <header className="wm-window-white overflow-hidden">
+        <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
+          <span>W:/roadmaps/{roadmap.slug}/proposals/new</span>
+          <span aria-hidden className="flex items-center gap-1">
+            <span className="wm-win-dot">_</span>
+            <span className="wm-win-dot">□</span>
+          </span>
+        </div>
+        <div className="wm-halftone p-4">
+          <div className="wm-surface p-3 space-y-1">
+            <h1 className="h2">Propose a change to {roadmap.title}</h1>
+            <p className="text-xs text-[var(--wm-ink-muted)]">
+              Your proposal will be reviewed by roadmap moderators and recorded
+              in the changelog once approved.
+            </p>
+          </div>
+        </div>
       </header>
 
       <ProposalForm
