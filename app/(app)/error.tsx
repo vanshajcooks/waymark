@@ -24,6 +24,11 @@ export default function AppError({
         <p className="wm-badge-danger px-3 py-2 text-xs">
           {error.message || "An unexpected error occurred."}
         </p>
+        {error.digest && (
+          <p className="font-mono-tech text-[10px] text-[var(--wm-ink-muted)]">
+            Error ID: {error.digest}
+          </p>
+        )}
         <div className="flex items-center gap-3">
           <button
             type="button"
