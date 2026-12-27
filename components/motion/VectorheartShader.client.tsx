@@ -12,9 +12,9 @@ const VERTEX_SHADER = `
 `;
 
 /**
- * Dual-mode Waymark Neocities GLSL fragment shader:
- * - Light mode (u_dark = 0.0): Warm alabaster paper with cobalt & emerald halftone wave.
- * - Dark mode  (u_dark = 1.0): Midnight cyber-deck with phosphor-mint & periwinkle CRT dot-matrix.
+ * Dual-mode subtle ambient shader matching Waymark's original palette:
+ * - Light mode: warm studio paper with subtle terracotta & deep-teal halftone flow.
+ * - Dark mode: obsidian ink with subtle coral-amber & mint-teal dot grid flow.
  */
 const FRAGMENT_SHADER = `
   precision mediump float;
@@ -28,43 +28,40 @@ const FRAGMENT_SHADER = `
     vec2 uv = v_uv;
     vec2 aspect = vec2(u_resolution.x / max(u_resolution.y, 1.0), 1.0);
     vec2 p = (uv - 0.5) * aspect;
-    vec2 m = (u_mouse - 0.5) * aspect * 0.25;
+    vec2 m = (u_mouse - 0.5) * aspect * 0.2;
 
-    float t = u_time * 0.35;
-    float w1 = sin(p.x * 3.1 + t + m.x * 3.0) * cos(p.y * 2.7 - t * 0.8 + m.y * 3.0);
-    float w2 = sin((p.x - p.y) * 4.0 - t * 0.65);
+    float t = u_time * 0.3;
+    float w1 = sin(p.x * 2.8 + t + m.x * 2.5) * cos(p.y * 2.4 - t * 0.7 + m.y * 2.5);
+    float w2 = sin((p.x - p.y) * 3.4 - t * 0.55);
     float field = (w1 + w2) * 0.25 + 0.5;
 
-    // Light palette (Warm Paper OS)
-    vec3 lightPaper = vec3(0.968, 0.960, 0.935);
-    vec3 lightCobalt = vec3(0.305, 0.435, 0.847);
-    vec3 lightEmerald = vec3(0.137, 0.608, 0.431);
-    vec3 lightTint = mix(lightCobalt, lightEmerald, smoothstep(0.2, 0.85, field));
-    vec3 lightBg = mix(lightPaper, lightTint, 0.13 + 0.07 * sin(field * 3.14159));
+    // Light palette: warm paper + terracotta + deep teal
+    vec3 lightBase = vec3(0.972, 0.961, 0.937);
+    vec3 lightPrimary = vec3(0.851, 0.306, 0.157);
+    vec3 lightAccent = vec3(0.114, 0.435, 0.416);
+    vec3 lightWash = mix(lightPrimary, lightAccent, smoothstep(0.25, 0.85, field));
+    vec3 lightBg = mix(lightBase, lightWash, 0.075 + 0.045 * sin(field * 3.14159));
 
-    // Dark palette (Midnight Cyber-Deck)
-    vec3 darkBase = vec3(0.055, 0.075, 0.118);
-    vec3 darkCobalt = vec3(0.380, 0.545, 0.945);
-    vec3 darkMint = vec3(0.240, 0.855, 0.580);
-    vec3 darkTint = mix(darkCobalt, darkMint, smoothstep(0.2, 0.85, field));
-    vec3 darkBg = mix(darkBase, darkTint, 0.16 + 0.08 * sin(field * 3.14159));
+    // Dark palette: obsidian + coral-orange + mint-teal
+    vec3 darkBase = vec3(0.082, 0.094, 0.125);
+    vec3 darkPrimary = vec3(0.937, 0.416, 0.259);
+    vec3 darkAccent = vec3(0.196, 0.722, 0.627);
+    vec3 darkWash = mix(darkPrimary, darkAccent, smoothstep(0.25, 0.85, field));
+    vec3 darkBg = mix(darkBase, darkWash, 0.10 + 0.05 * sin(field * 3.14159));
 
     vec3 bg = mix(lightBg, darkBg, u_dark);
 
-    // Crisp halftone dot-matrix overlay
-    vec2 cellPx = mod(gl_FragCoord.xy, 10.0) - 5.0;
+    // Subtle crisp dot pattern
+    vec2 cellPx = mod(gl_FragCoord.xy, 12.0) - 6.0;
     float dist = length(cellPx);
-    float dotRadius = 1.55 + 0.85 * smoothstep(0.25, 0.85, field);
+    float dotRadius = 1.35 + 0.65 * smoothstep(0.25, 0.85, field);
     float dotMask = 1.0 - smoothstep(dotRadius - 0.45, dotRadius + 0.45, dist);
 
-    vec3 lightDot = mix(lightCobalt, lightEmerald, smoothstep(0.3, 0.85, uv.x + 0.12 * sin(t)));
-    vec3 darkDot = mix(darkCobalt, darkMint, smoothstep(0.3, 0.85, uv.x + 0.12 * sin(t)));
+    vec3 lightDot = mix(lightPrimary, lightAccent, smoothstep(0.25, 0.85, uv.x));
+    vec3 darkDot = mix(darkPrimary, darkAccent, smoothstep(0.25, 0.85, uv.x));
     vec3 dotColor = mix(lightDot, darkDot, u_dark);
 
-    // Subtle scanline shimmer in dark mode
-    float scan = mix(1.0, 0.94 + 0.06 * sin(gl_FragCoord.y * 1.5), u_dark);
-    vec3 finalColor = mix(bg, dotColor, dotMask * mix(0.32, 0.36, u_dark)) * scan;
-
+    vec3 finalColor = mix(bg, dotColor, dotMask * mix(0.22, 0.26, u_dark));
     gl_FragColor = vec4(finalColor, 1.0);
   }
 `;
@@ -87,9 +84,7 @@ function compileShader(
 
 function getTargetDark(): number {
   if (typeof document === "undefined") return 0;
-  return document.documentElement.getAttribute("data-theme") === "dark"
-    ? 1
-    : 0;
+  return document.documentElement.getAttribute("data-theme") === "dark" ? 1 : 0;
 }
 
 export default function VectorheartShader({

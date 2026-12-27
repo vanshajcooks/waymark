@@ -6,9 +6,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * GSAP ScrollTrigger-scrubbed reading progress rail for long roadmap pages.
- */
 export default function ScrollProgressRail() {
   const barRef = useRef<HTMLDivElement | null>(null);
 
@@ -44,14 +41,14 @@ export default function ScrollProgressRail() {
   return (
     <div
       aria-hidden="true"
-      className="fixed left-0 right-0 top-[70px] z-40 h-[3px] bg-transparent pointer-events-none"
+      className="fixed left-0 right-0 top-[56px] z-40 h-[3px] bg-transparent pointer-events-none"
     >
       <div
         ref={barRef}
         className="h-full w-full origin-left scale-x-0"
         style={{
           background:
-            "linear-gradient(90deg, var(--wm-accent-bot), var(--wm-accent-top), var(--wm-cobalt-mid))",
+            "linear-gradient(90deg, var(--wm-primary), var(--wm-accent))",
         }}
       />
     </div>

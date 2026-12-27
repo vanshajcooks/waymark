@@ -2,13 +2,9 @@
 
 import { motion } from "framer-motion";
 
-/**
- * Segmented Retro OS Progress Bar (inspired by classic OS loading dialogs)
- * with smooth Framer Motion spring animation.
- */
 export default function AnimatedProgressBar({
   percent,
-  heightClass = "h-3",
+  heightClass = "h-2.5",
 }: {
   percent: number;
   heightClass?: string;
@@ -26,7 +22,7 @@ export default function AnimatedProgressBar({
         transition={{ type: "spring", stiffness: 220, damping: 26 }}
         style={{
           backgroundImage:
-            "repeating-linear-gradient(90deg, var(--wm-accent-top) 0px, var(--wm-accent-bot) 8px, transparent 8px, transparent 10px)",
+            "repeating-linear-gradient(90deg, var(--wm-accent) 0px, var(--wm-accent) 8px, transparent 8px, transparent 10px)",
         }}
       />
     </div>
