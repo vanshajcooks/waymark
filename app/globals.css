@@ -1,62 +1,229 @@
 @import "tailwindcss";
 
-/* === Typography rhythm === */
+/* =========================================================
+   WAYMARK - LIGHT AND DARK THEME TOKENS
+   ========================================================= */
+
 :root {
+  color-scheme: light;
+
+  /* Core Surfaces & Canvas */
+  --wm-canvas: #f2f0e8;
+  --wm-grid-line: rgba(24, 28, 36, 0.055);
+  --wm-surface: #ffffff;
+  --wm-surface-alt: #f7f5ef;
+  --wm-surface-elevated: #fcfbf7;
+  --wm-rail: #1f232b;
+  --wm-rail-border: #12151a;
+  --wm-rail-ink: #b8c2d1;
+
+  /* Ink */
+  --wm-ink: #171a21;
+  --wm-ink-muted: #525a68;
+  --wm-ink-subtle: #6e7786;
+
+  /* Borders & Neubrutalist Hard Offset Shadows */
+  --wm-border: #181c24;
+  --wm-border-soft: #bfc5cf;
+  --wm-dashed: #4f5766;
+  --wm-shadow: #181c24;
+  --wm-shadow-soft: rgba(24, 28, 36, 0.16);
+
+  /* System Bar (Top Chrome) */
+  --wm-sysbar-top: #263147;
+  --wm-sysbar-mid: #1e2738;
+  --wm-sysbar-bot: #171e2c;
+  --wm-sysbar-ink: #f7f9fc;
+  --wm-sysbar-btn-bg: rgba(255, 255, 255, 0.12);
+  --wm-sysbar-btn-border: rgba(255, 255, 255, 0.35);
+
+  /* Primary Accent: Softsignal Emerald */
+  --wm-accent-top: #37b887;
+  --wm-accent-mid: #239b6e;
+  --wm-accent-bot: #187d57;
+  --wm-accent-dark: #0f4f37;
+  --wm-accent-ink: #ffffff;
+  --wm-accent-soft-bg: #e4f6ee;
+  --wm-accent-soft-border: #239b6e;
+  --wm-accent-soft-ink: #0f4f37;
+
+  /* Secondary Accent: Retro OS Cobalt */
+  --wm-cobalt-top: #6d8cf0;
+  --wm-cobalt-mid: #4e6fd8;
+  --wm-cobalt-bot: #3b58bc;
+  --wm-cobalt-dark: #223882;
+  --wm-cobalt-ink: #ffffff;
+  --wm-cobalt-soft-bg: #e9effd;
+  --wm-cobalt-soft-border: #4e6fd8;
+  --wm-cobalt-soft-ink: #223882;
+
+  /* Warm Amber / Upvote & Draft Accent */
+  --wm-amber-bg: #fff5d6;
+  --wm-amber-border: #b57b00;
+  --wm-amber-ink: #634200;
+
+  /* Danger / Flag Accent */
+  --wm-danger-bg: #fdecec;
+  --wm-danger-border: #c53030;
+  --wm-danger-ink: #821b1b;
+
+  /* Brushed Warm-Silver Metallic Chrome */
+  --wm-chrome-top: #fcfbf8;
+  --wm-chrome-bot: #d8d4c9;
+  --wm-chrome-hover-top: #ffffff;
+  --wm-chrome-hover-bot: #e5e1d7;
+
+  /* Window Card Frame */
+  --wm-window-frame: #e9ecf5;
+  --wm-window-border: #181c24;
+
+  /* Softsignal LCD Oscilloscope Screen (stays dark phosphor in both modes!) */
+  --wm-lcd-bg: #0c1f17;
+  --wm-lcd-grid: rgba(74, 222, 154, 0.14);
+  --wm-lcd-ink: #5cf2a9;
+  --wm-lcd-ink-dim: #2f8a62;
+  --wm-lcd-border: #1d3b2f;
+
+  /* Odometer Counter */
+  --wm-odo-bg: #12161c;
+  --wm-odo-ink: #72f5b8;
+  --wm-odo-border: #3a4454;
+
+  /* Progress Track */
+  --wm-progress-bg: #e2dfd5;
+  --wm-progress-border: #181c24;
+
+  /* Halftone & Hatch */
+  --wm-halftone-dot: rgba(78, 111, 216, 0.34);
+  --wm-hatch-stripe: rgba(24, 28, 36, 0.06);
+  --wm-hatch-base: rgba(255, 255, 255, 0.72);
+
+  /* Skeleton */
+  --wm-skeleton-bg: #dfdcd2;
+  --wm-skeleton-shine: rgba(255, 255, 255, 0.65);
+}
+
+[data-theme="dark"] {
   color-scheme: dark;
-  --ui-text-primary: rgb(245 245 245);
-  --ui-text-secondary: rgb(163 163 163);
-  --ui-text-muted: rgb(115 115 115);
+
+  /* Core Surfaces & Canvas (Midnight Cyber-Deck) */
+  --wm-canvas: #0b0f17;
+  --wm-grid-line: rgba(122, 162, 255, 0.065);
+  --wm-surface: #131924;
+  --wm-surface-alt: #182030;
+  --wm-surface-elevated: #1c2537;
+  --wm-rail: #090d14;
+  --wm-rail-border: #28354d;
+  --wm-rail-ink: #8fa3c4;
+
+  /* Ink */
+  --wm-ink: #ecf1fa;
+  --wm-ink-muted: #a1b0c9;
+  --wm-ink-subtle: #7c8da8;
+
+  /* Borders & Crisp Dark Offset Shadows */
+  --wm-border: #344460;
+  --wm-border-soft: #263248;
+  --wm-dashed: #465b80;
+  --wm-shadow: #04060b;
+  --wm-shadow-soft: rgba(0, 0, 0, 0.5);
+
+  /* System Bar */
+  --wm-sysbar-top: #182236;
+  --wm-sysbar-mid: #121a2a;
+  --wm-sysbar-bot: #0d1320;
+  --wm-sysbar-ink: #ecf1fa;
+  --wm-sysbar-btn-bg: rgba(122, 162, 255, 0.14);
+  --wm-sysbar-btn-border: rgba(122, 162, 255, 0.42);
+
+  /* Primary Accent: Phosphor Mint */
+  --wm-accent-top: #4ade9a;
+  --wm-accent-mid: #2ec27e;
+  --wm-accent-bot: #1f9b63;
+  --wm-accent-dark: #105c3a;
+  --wm-accent-ink: #071911;
+  --wm-accent-soft-bg: rgba(46, 194, 126, 0.14);
+  --wm-accent-soft-border: rgba(74, 222, 154, 0.45);
+  --wm-accent-soft-ink: #7cf5bd;
+
+  /* Secondary Accent: Electric Periwinkle */
+  --wm-cobalt-top: #6b8ff5;
+  --wm-cobalt-mid: #4d73e0;
+  --wm-cobalt-bot: #3759bf;
+  --wm-cobalt-dark: #1e357a;
+  --wm-cobalt-ink: #f7faff;
+  --wm-cobalt-soft-bg: rgba(107, 143, 245, 0.15);
+  --wm-cobalt-soft-border: rgba(122, 162, 255, 0.45);
+  --wm-cobalt-soft-ink: #a8c2ff;
+
+  /* Warm Amber / Upvote & Draft Accent */
+  --wm-amber-bg: rgba(245, 185, 89, 0.14);
+  --wm-amber-border: rgba(245, 185, 89, 0.55);
+  --wm-amber-ink: #fbd38d;
+
+  /* Danger / Flag Accent */
+  --wm-danger-bg: rgba(245, 101, 101, 0.15);
+  --wm-danger-border: rgba(245, 101, 101, 0.55);
+  --wm-danger-ink: #feb2b2;
+
+  /* Brushed Gunmetal Chrome */
+  --wm-chrome-top: #222c40;
+  --wm-chrome-bot: #161d2b;
+  --wm-chrome-hover-top: #2a364e;
+  --wm-chrome-hover-bot: #1d2638;
+
+  /* Window Card Frame */
+  --wm-window-frame: #161e2e;
+  --wm-window-border: #384a6b;
+
+  /* LCD stays vibrant dark phosphor */
+  --wm-lcd-bg: #071610;
+  --wm-lcd-grid: rgba(74, 222, 154, 0.16);
+  --wm-lcd-ink: #5cf2a9;
+  --wm-lcd-ink-dim: #2e875f;
+  --wm-lcd-border: #224d3b;
+
+  /* Odometer Counter */
+  --wm-odo-bg: #070a10;
+  --wm-odo-ink: #64f4b2;
+  --wm-odo-border: #324461;
+
+  /* Progress Track */
+  --wm-progress-bg: #0e1420;
+  --wm-progress-border: #384a6b;
+
+  /* Halftone & Hatch */
+  --wm-halftone-dot: rgba(122, 162, 255, 0.25);
+  --wm-hatch-stripe: rgba(122, 162, 255, 0.08);
+  --wm-hatch-base: rgba(15, 21, 33, 0.85);
+
+  /* Skeleton */
+  --wm-skeleton-bg: #1c2536;
+  --wm-skeleton-shine: rgba(122, 162, 255, 0.12);
 }
 
-/* Headings */
-.h1 {
-  @apply text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight;
-}
-
-.h2 {
-  @apply text-xl md:text-2xl font-medium tracking-tight;
-}
-
-.h3 {
-  @apply text-lg font-medium;
-}
-
-/* Body text */
-.body {
-  @apply text-sm text-neutral-300;
-}
-
-.muted {
-  @apply text-sm text-neutral-400;
-}
-
-/* ===============================
-   GLOBAL RESET & DARK FOUNDATION
-   Wrapped in @layer base so Tailwind v4
-   utility classes (bg-*, text-*, etc.)
-   are never overridden.
-   =============================== */
 @layer base {
   html,
   body {
-    height: 100%;
-    background-color: #0a0a0a;
-    color: rgb(245 245 245);
-    font-family: var(--font-inter), system-ui, sans-serif;
+    min-height: 100%;
+    background-color: var(--wm-canvas);
+    color: var(--wm-ink);
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
+    background-image:
+      linear-gradient(to right, var(--wm-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--wm-grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   * {
-    border-color: rgb(38 38 38);
+    border-color: var(--wm-border-soft);
   }
 
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  :focus {
-    outline: none;
   }
 
   a {
@@ -76,36 +243,398 @@
   }
 
   select option {
-    background-color: #0a0a0a;
-    color: rgb(245 245 245);
+    background-color: var(--wm-surface);
+    color: var(--wm-ink);
   }
+}
+
+/* === Typography helpers === */
+.font-mono-tech {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.h1 {
+  @apply text-2xl sm:text-3xl font-bold tracking-tight;
+  color: var(--wm-ink);
+}
+
+.h2 {
+  @apply text-lg sm:text-xl font-bold tracking-tight;
+  color: var(--wm-ink);
+}
+
+.h3 {
+  @apply text-base font-bold tracking-tight;
+  color: var(--wm-ink);
+}
+
+/* === Semantic Surface & Text Utilities === */
+.wm-surface {
+  background-color: var(--wm-surface);
+  border: 1.5px solid var(--wm-border);
+  color: var(--wm-ink);
+  box-shadow: 3px 3px 0 var(--wm-shadow-soft);
+}
+
+.wm-surface-flat {
+  background-color: var(--wm-surface);
+  border: 1px solid var(--wm-border-soft);
+  color: var(--wm-ink);
+}
+
+.wm-surface-alt {
+  background-color: var(--wm-surface-alt);
+  border: 1px solid var(--wm-border-soft);
+  color: var(--wm-ink);
+}
+
+.wm-muted {
+  color: var(--wm-ink-muted);
+}
+
+/* === Signature Neocities Motifs & Chrome === */
+.wm-sysbar {
+  background: linear-gradient(
+    180deg,
+    var(--wm-sysbar-top) 0%,
+    var(--wm-sysbar-mid) 55%,
+    var(--wm-sysbar-bot) 100%
+  );
+  border-bottom: 1.5px solid var(--wm-border);
+  color: var(--wm-sysbar-ink);
+}
+
+.wm-tab {
+  background: linear-gradient(
+    180deg,
+    var(--wm-chrome-top) 0%,
+    var(--wm-chrome-bot) 100%
+  );
+  border-right: 1px solid var(--wm-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: var(--wm-ink);
+}
+
+.wm-tab:hover {
+  background: linear-gradient(
+    180deg,
+    var(--wm-chrome-hover-top) 0%,
+    var(--wm-chrome-hover-bot) 100%
+  );
+}
+
+.wm-tab-active {
+  background: linear-gradient(
+    180deg,
+    var(--wm-accent-top) 0%,
+    var(--wm-accent-bot) 100%
+  );
+  border-right: 1px solid var(--wm-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: var(--wm-accent-ink);
+}
+
+.wm-btn-chrome {
+  background: linear-gradient(
+    180deg,
+    var(--wm-chrome-top) 0%,
+    var(--wm-chrome-bot) 100%
+  );
+  border: 1.5px solid var(--wm-border);
+  color: var(--wm-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    2px 2px 0 var(--wm-shadow-soft);
+}
+
+.wm-btn-chrome:hover {
+  background: linear-gradient(
+    180deg,
+    var(--wm-chrome-hover-top) 0%,
+    var(--wm-chrome-hover-bot) 100%
+  );
+}
+
+.wm-btn-chrome:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 transparent;
+}
+
+.wm-btn-primary {
+  background: linear-gradient(
+    180deg,
+    var(--wm-accent-top) 0%,
+    var(--wm-accent-bot) 100%
+  );
+  border: 1.5px solid var(--wm-border);
+  color: var(--wm-accent-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    2px 2px 0 var(--wm-shadow-soft);
+}
+
+.wm-btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.wm-btn-primary:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 transparent;
+}
+
+.wm-btn-cobalt {
+  background: linear-gradient(
+    180deg,
+    var(--wm-cobalt-top) 0%,
+    var(--wm-cobalt-bot) 100%
+  );
+  border: 1.5px solid var(--wm-border);
+  color: var(--wm-cobalt-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    2px 2px 0 var(--wm-shadow-soft);
+}
+
+.wm-btn-cobalt:hover {
+  filter: brightness(1.06);
+}
+
+.wm-btn-cobalt:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 transparent;
+}
+
+.wm-input {
+  background-color: var(--wm-surface);
+  border: 1.5px solid var(--wm-border);
+  color: var(--wm-ink);
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.08);
+}
+
+.wm-input::placeholder {
+  color: var(--wm-ink-subtle);
+}
+
+.wm-input:focus {
+  outline: none;
+  border-color: var(--wm-cobalt-mid);
+  box-shadow:
+    inset 1px 1px 0 rgba(0, 0, 0, 0.05),
+    0 0 0 2px var(--wm-cobalt-soft-border);
+}
+
+/* PetraPixel-inspired dashed inner container */
+.wm-dashed-box {
+  border: 1.5px dashed var(--wm-dashed);
+  background-color: var(--wm-surface-elevated);
+  color: var(--wm-ink);
+}
+
+/* Neubrutalist + Retro OS Window */
+.wm-window {
+  border: 1.5px solid var(--wm-window-border);
+  background-color: var(--wm-window-frame);
+  color: var(--wm-ink);
+  box-shadow: 3px 3px 0 var(--wm-shadow);
+}
+
+.wm-window-white {
+  border: 1.5px solid var(--wm-window-border);
+  background-color: var(--wm-surface);
+  color: var(--wm-ink);
+  box-shadow: 3px 3px 0 var(--wm-shadow);
+}
+
+.wm-window-bar {
+  background: linear-gradient(
+    180deg,
+    var(--wm-cobalt-mid) 0%,
+    var(--wm-cobalt-bot) 100%
+  );
+  border-bottom: 1.5px solid var(--wm-window-border);
+  color: var(--wm-cobalt-ink);
+}
+
+/* Tiny decorative OS window buttons [_] [□] [×] */
+.wm-win-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 700;
+  border: 1px solid var(--wm-border);
+  background: linear-gradient(
+    180deg,
+    var(--wm-chrome-top) 0%,
+    var(--wm-chrome-bot) 100%
+  );
+  color: var(--wm-ink);
+}
+
+/* Chamfered Hardware Card (Softsignal / TB Vyrux inspired) */
+.wm-teal-card {
+  background-color: var(--wm-surface-alt);
+  border: 1.5px solid var(--wm-border);
+  box-shadow: 3px 3px 0 var(--wm-shadow-soft);
+  color: var(--wm-ink);
+}
+
+/* Softsignal Phosphor LCD Screen */
+.wm-lcd {
+  background-color: var(--wm-lcd-bg);
+  background-image:
+    linear-gradient(to right, var(--wm-lcd-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--wm-lcd-grid) 1px, transparent 1px);
+  background-size: 12px 12px;
+  border: 1.5px solid var(--wm-lcd-border);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55);
+  color: var(--wm-lcd-ink);
+}
+
+/* Classic Digital Odometer Digit Box */
+.wm-odometer {
+  background-color: var(--wm-odo-bg);
+  border: 1px solid var(--wm-odo-border);
+  color: var(--wm-odo-ink);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+/* Ticker Ribbon */
+.wm-ticker {
+  background: linear-gradient(
+    90deg,
+    var(--wm-accent-bot) 0%,
+    var(--wm-accent-mid) 65%,
+    var(--wm-cobalt-bot) 100%
+  );
+  border: 1.5px solid var(--wm-border);
+  color: var(--wm-accent-ink);
+}
+
+.wm-halftone {
+  background-color: var(--wm-surface);
+  background-image: radial-gradient(
+    circle,
+    var(--wm-halftone-dot) 1.8px,
+    transparent 2px
+  );
+  background-size: 10px 10px;
+}
+
+.wm-hatch {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--wm-hatch-stripe) 0 3px,
+    var(--wm-hatch-base) 3px 6px
+  );
+  color: var(--wm-ink);
+}
+
+.wm-barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--wm-ink) 0 2px,
+    transparent 2px 4px,
+    var(--wm-ink) 4px 5px,
+    transparent 5px 8px,
+    var(--wm-ink) 8px 11px,
+    transparent 11px 13px,
+    var(--wm-ink) 13px 14px,
+    transparent 14px 17px,
+    var(--wm-ink) 17px 20px,
+    transparent 20px 21px
+  );
+}
+
+/* Semantic Badges */
+.wm-badge-accent {
+  border: 1px solid var(--wm-accent-soft-border);
+  background-color: var(--wm-accent-soft-bg);
+  color: var(--wm-accent-soft-ink);
+}
+
+.wm-badge-cobalt {
+  border: 1px solid var(--wm-cobalt-soft-border);
+  background-color: var(--wm-cobalt-soft-bg);
+  color: var(--wm-cobalt-soft-ink);
+}
+
+.wm-badge-amber {
+  border: 1px solid var(--wm-amber-border);
+  background-color: var(--wm-amber-bg);
+  color: var(--wm-amber-ink);
+}
+
+.wm-badge-danger {
+  border: 1px solid var(--wm-danger-border);
+  background-color: var(--wm-danger-bg);
+  color: var(--wm-danger-ink);
+}
+
+.wm-badge-neutral {
+  border: 1px solid var(--wm-border-soft);
+  background-color: var(--wm-surface-alt);
+  color: var(--wm-ink-muted);
+}
+
+/* Classic 88x31 Neocities Web Stamp */
+.wm-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 88px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1.5px solid var(--wm-border);
+  background-color: var(--wm-surface);
+  color: var(--wm-ink);
+  box-shadow: 2px 2px 0 var(--wm-shadow-soft);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wm-progress-track {
+  background-color: var(--wm-progress-bg);
+  border: 1.5px solid var(--wm-progress-border);
+}
+
+.wm-progress-fill {
+  background: linear-gradient(90deg, var(--wm-accent-bot), var(--wm-accent-top));
 }
 
 /* === Micro-interactions === */
 .ui-transition {
-  transition: color 200ms ease, background-color 200ms ease,
-    border-color 200ms ease, box-shadow 200ms ease,
-    transform 200ms ease;
-}
-
-.ui-focus {
-  outline: none;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
 .ui-focus:focus-visible {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08),
-    0 0 0 4px rgba(255, 255, 255, 0.04);
+  outline: 2px solid var(--wm-cobalt-mid);
+  outline-offset: 2px;
 }
 
 .ui-press:active {
-  transform: translateY(0.5px) scale(0.995);
+  transform: translate(1px, 1px);
 }
 
 /* === Skeleton === */
 .skeleton {
   position: relative;
   overflow: hidden;
-  background: rgb(38 38 38);
+  background: var(--wm-skeleton-bg);
+  border: 1px dashed var(--wm-border-soft);
 }
 
 .skeleton::after {
@@ -116,7 +645,7 @@
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.06),
+    var(--wm-skeleton-shine),
     transparent
   );
   animation: shimmer 1.2s infinite;

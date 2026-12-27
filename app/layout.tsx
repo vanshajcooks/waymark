@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Inter } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import Providers from "../components/providers";
 
 const inter = Inter({
@@ -7,10 +7,28 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+});
+
 export const metadata = {
-  title: "MLSC Resources Hub",
-  description: "Roadmaps and resources for modern developers",
+  title: "Waymark",
+  description: "Community-governed learning roadmaps and curated resources",
 };
+
+const THEME_INIT_SCRIPT = `
+(function(){
+  try {
+    var stored = localStorage.getItem('waymark-theme');
+    var theme = (stored === 'dark' || stored === 'light')
+      ? stored
+      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({
   children,
@@ -18,9 +36,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="h-full bg-neutral-950 text-neutral-100">
+    <html
+      lang="en"
+      data-theme="light"
+      suppressHydrationWarning
+      className="h-full"
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body
-        className={`${inter.variable} min-h-full bg-neutral-950 font-sans antialiased`}
+        className={`${inter.variable} ${jetbrainsMono.variable} min-h-full font-sans antialiased`}
       >
         <Providers>{children}</Providers>
       </body>
