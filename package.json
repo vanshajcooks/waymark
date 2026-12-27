@@ -1,5 +1,5 @@
 {
-  "name": "mlsc-resources-hub",
+  "name": "waymark",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -14,9 +14,9 @@
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "clsx": "^2.1.1",
     "dotenv": "^17.2.3",
     "framer-motion": "^12.23.26",
+    "gsap": "^3.15.1",
     "mongodb": "^7.0.0",
     "mongoose": "^9.0.2",
     "next": "16.1.1",
@@ -24,7 +24,6 @@
     "postcss": "^8.5.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "tailwind-merge": "^3.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -37,7 +36,6 @@
     "eslint-config-next": "16.1.1",
     "mongodb-memory-server": "^12.1.0",
     "tailwindcss": "^4.1.18",
-    "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
     "typescript": "^5",
     "vitest": "^3.2.7"
