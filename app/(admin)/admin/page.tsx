@@ -68,20 +68,17 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-8">
-      <header className="wm-halftone border border-[var(--wm-border-soft)] p-4">
-        <div className="bg-[var(--wm-surface)] border border-[var(--wm-border-soft)] p-3 space-y-1">
-          <h1 className="h2">Waymark Admin Console</h1>
-          <p className="text-xs text-[var(--wm-ink-muted)]">
-            Manage roadmaps, reset user passwords, and triage spam/abuse
-            reports.
-          </p>
-        </div>
+      <header className="wm-card p-5 space-y-1">
+        <h1 className="h2">Waymark Admin Console</h1>
+        <p className="text-xs text-[var(--wm-ink-muted)]">
+          Manage roadmaps, reset user passwords, and triage spam/abuse reports.
+        </p>
       </header>
 
       {/* Create Roadmap */}
       <section className="wm-window-white">
-        <div className="wm-window-bar font-mono-tech px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
-          ↙ Create New Roadmap
+        <div className="wm-window-bar font-mono-tech px-4 py-2 text-[11px] font-bold uppercase tracking-wider">
+          Create New Roadmap
         </div>
 
         <form action={createRoadmap} className="p-4 sm:p-5 grid gap-3 max-w-md">
@@ -183,7 +180,7 @@ export default async function AdminPage() {
                   <div className="flex items-center gap-3">
                     <Link
                       href={`/roadmaps/${roadmap.slug}/manage`}
-                      className="font-mono-tech text-[11px] font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+                      className="font-mono-tech text-[11px] font-bold text-[var(--wm-primary-soft-ink)] hover:underline"
                     >
                       Manage
                     </Link>
@@ -210,8 +207,8 @@ export default async function AdminPage() {
 
       {/* Existing Roadmaps - Desktop Table (>= md) */}
       <section className="hidden md:block wm-window-white overflow-hidden">
-        <div className="wm-window-bar font-mono-tech px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
-          ↙ All Roadmaps ({roadmapItems.length})
+        <div className="wm-window-bar font-mono-tech px-4 py-2 text-[11px] font-bold uppercase tracking-wider">
+          All Roadmaps ({roadmapItems.length})
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -242,7 +239,7 @@ export default async function AdminPage() {
                   <td className="px-4 py-2.5 font-mono-tech text-xs text-[var(--wm-ink-muted)]">
                     {roadmap.slug}
                   </td>
-                  <td className="px-4 py-2.5 font-mono-tech text-[10px] uppercase font-bold text-[var(--wm-cobalt-soft-ink)]">
+                  <td className="px-4 py-2.5 font-mono-tech text-[10px] uppercase font-bold text-[var(--wm-primary-soft-ink)]">
                     {roadmap.status}
                   </td>
                   <td className="px-4 py-2.5 font-mono-tech text-xs text-[var(--wm-ink-muted)]">
@@ -251,7 +248,7 @@ export default async function AdminPage() {
                   <td className="px-4 py-2.5">
                     <Link
                       href={`/roadmaps/${roadmap.slug}/manage`}
-                      className="font-mono-tech text-xs font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+                      className="font-mono-tech text-xs font-bold text-[var(--wm-primary-soft-ink)] hover:underline"
                     >
                       Manage
                     </Link>

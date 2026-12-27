@@ -48,7 +48,7 @@ export default async function EditRoadmapPage({ params }: PageProps) {
      <div className="mb-6">
        <a
          href="/admin"
-         className="font-mono-tech text-xs font-bold text-[var(--wm-cobalt-soft-ink)] hover:underline"
+         className="font-mono-tech text-xs font-bold text-[var(--wm-primary-soft-ink)] hover:underline"
        >
          ← Back to Admin
        </a>

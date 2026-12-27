@@ -43,13 +43,8 @@ export default function RegisterPage() {
 
   return (
     <div className="wm-window w-full max-w-sm">
-      <div className="wm-window-bar font-mono-tech flex items-center justify-between px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider">
-        <span>↙ Join · Waymark</span>
-        <span aria-hidden className="flex items-center gap-1">
-          <span className="wm-win-dot">_</span>
-          <span className="wm-win-dot">□</span>
-          <span className="wm-win-dot">×</span>
-        </span>
+      <div className="wm-window-bar font-mono-tech flex items-center justify-between px-4 py-2 text-[11px] font-bold uppercase tracking-wider">
+        <span>Create Account</span>
       </div>
 
       <div className="bg-[var(--wm-surface)] p-5 space-y-5">
