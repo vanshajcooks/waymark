@@ -59,13 +59,11 @@ export default function DirectoryFilters({
   );
 
   return (
-    <div className="space-y-3.5">
-      {/* Search & Selectors Hardware Deck */}
-      <div className="wm-teal-card p-3 sm:p-3.5 space-y-2.5">
-        <div className="font-mono-tech flex items-center justify-between border-b border-dashed border-[var(--wm-border-soft)] pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--wm-ink)]">
-          <span>Search &amp; Filter</span>
-          <span className="text-[var(--wm-ink-muted)]">[01]</span>
-        </div>
+    <div className="space-y-4">
+      <div className="wm-card p-4 space-y-3">
+        <h2 className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink)] border-b border-dashed border-[var(--wm-border-soft)] pb-2">
+          Search &amp; Filter
+        </h2>
 
         <form onSubmit={handleSearchSubmit} className="flex gap-1.5">
           <input
@@ -80,42 +78,58 @@ export default function DirectoryFilters({
           />
           <button
             type="submit"
-            className="wm-btn-chrome font-mono-tech px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider shrink-0"
+            className="wm-btn-primary font-mono-tech px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider shrink-0"
           >
             Go
           </button>
         </form>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
-          <select
-            id="directory-domain"
-            name="domain"
-            aria-label="Filter by category"
-            value={initialDomain}
-            onChange={(e) => pushParams({ domain: e.target.value })}
-            className="wm-input w-full px-2.5 py-1.5 text-xs"
-          >
-            <option value="">All categories</option>
-            {domains.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+          <div className="space-y-1">
+            <label
+              htmlFor="directory-domain"
+              className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+            >
+              Category
+            </label>
+            <select
+              id="directory-domain"
+              name="domain"
+              aria-label="Filter by category"
+              value={initialDomain}
+              onChange={(e) => pushParams({ domain: e.target.value })}
+              className="wm-input w-full px-2.5 py-1.5 text-xs"
+            >
+              <option value="">All categories</option>
+              {domains.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <select
-            id="directory-sort"
-            name="sort"
-            aria-label="Sort roadmaps"
-            value={initialSort}
-            onChange={(e) =>
-              pushParams({ sort: e.target.value as DirectorySort })
-            }
-            className="wm-input w-full px-2.5 py-1.5 text-xs"
-          >
-            <option value="recent">Sort: Recently Updated</option>
-            <option value="popular">Sort: Popular (▲)</option>
-          </select>
+          <div className="space-y-1">
+            <label
+              htmlFor="directory-sort"
+              className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[var(--wm-ink-muted)]"
+            >
+              Sort by
+            </label>
+            <select
+              id="directory-sort"
+              name="sort"
+              aria-label="Sort roadmaps"
+              value={initialSort}
+              onChange={(e) =>
+                pushParams({ sort: e.target.value as DirectorySort })
+              }
+              className="wm-input w-full px-2.5 py-1.5 text-xs"
+            >
+              <option value="recent">Recently Updated</option>
+              <option value="popular">Most Popular</option>
+            </select>
+          </div>
         </div>
 
         {hasActiveFilters && (
@@ -125,22 +139,20 @@ export default function DirectoryFilters({
               setQuery("");
               router.push("/roadmaps");
             }}
-            className="wm-btn-chrome font-mono-tech w-full py-1 text-[10px] font-bold uppercase tracking-wider"
+            className="wm-btn font-mono-tech w-full py-1.5 text-[10px] font-bold uppercase tracking-wider"
           >
             Reset filters
           </button>
         )}
       </div>
 
-      {/* Popular Tags Card */}
       {tags.length > 0 && (
-        <div className="wm-teal-card p-3 sm:p-3.5 space-y-2">
-          <div className="font-mono-tech flex items-center justify-between border-b border-dashed border-[var(--wm-border-soft)] pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--wm-ink)]">
-            <span>Tags</span>
-            <span className="text-[var(--wm-ink-muted)]">[02]</span>
-          </div>
+        <div className="wm-card p-4 space-y-2.5">
+          <h2 className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[var(--wm-ink)] border-b border-dashed border-[var(--wm-border-soft)] pb-2">
+            Tags
+          </h2>
           <div className="flex flex-wrap gap-1.5">
-            {tags.slice(0, 16).map((t) => {
+            {tags.slice(0, 18).map((t) => {
               const active = initialTag === t;
               return (
                 <button
