@@ -22,17 +22,31 @@ export default async function dbConnect() {
     throw new Error("Please define the MONGODB_URI environment variable");
   }
 
-  if (cached!.conn) {
+  if (cached!.conn && mongoose.connection.readyState === 1) {
     return cached!.conn;
   }
 
   if (!cached!.promise) {
-    cached!.promise = mongoose.connect(MONGODB_URI, {
-      bufferCommands: false,
-      maxPoolSize: 10,
-    });
+    cached!.promise = mongoose
+      .connect(MONGODB_URI, {
+        bufferCommands: false,
+        maxPoolSize: 10,
+        serverSelectionTimeoutMS: 8000,
+      })
+      .catch((err) => {
+        cached!.promise = null;
+        cached!.conn = null;
+        throw err;
+      });
   }
 
-  cached!.conn = await cached!.promise;
+  try {
+    cached!.conn = await cached!.promise;
+  } catch (err) {
+    cached!.promise = null;
+    cached!.conn = null;
+    throw err;
+  }
+
   return cached!.conn;
 }
